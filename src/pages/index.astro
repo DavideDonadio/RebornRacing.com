@@ -207,6 +207,7 @@ const carFeatures = [
 				<a href="#format" class="nav-link">Format</a>
 				<a href="#calendar" class="nav-link">Calendar</a>
 				<a href="#standings" class="nav-link">Standings</a>
+				<a href="#hall-of-fame" class="nav-link">Hall of Fame</a>
 				<div class="nav-utils">
 					<ServerStatus />
 					<a
@@ -732,15 +733,16 @@ const carFeatures = [
 	.nav-links {
 		display: flex;
 		align-items: center;
-		gap: 26px;
+		gap: 20px;
 	}
 	.nav-links a {
 		font-family: var(--font-cond);
-		font-size: 22px;
+		font-size: 20px;
 		font-weight: 700;
-		letter-spacing: 0.14em;
+		letter-spacing: 0.12em;
 		text-transform: uppercase;
 		color: #ffffff;
+		white-space: nowrap;
 		transition: color 0.2s;
 	}
 	.nav-links a:hover,
@@ -1114,11 +1116,35 @@ const carFeatures = [
 
 	/* ════════════════ CAR ════════════════ */
 	.car-section {
-		background: var(--surface);
-		border-top: 1px solid var(--border);
-		border-bottom: 1px solid var(--border);
-		padding: 100px 0;
+		position: relative;
+		background:
+			radial-gradient(ellipse 55% 60% at 78% 50%, rgba(232, 0, 45, 0.08), transparent 70%),
+			linear-gradient(180deg, #080809 0%, #101016 18%, #101016 82%, #080809 100%);
+		padding: 120px 0;
 		scroll-margin-top: 200px;
+	}
+	.car-section::before,
+	.format-section::before,
+	.calendar-section::before,
+	.standings-section::before,
+	.hof-section::before,
+	.join-section::before {
+		content: "";
+		position: absolute;
+		top: 0;
+		left: 50%;
+		transform: translateX(-50%);
+		width: min(920px, 85%);
+		height: 1px;
+		background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+		pointer-events: none;
+	}
+	.car-section::before,
+	.format-section::before {
+		background: linear-gradient(90deg, transparent, rgba(232, 0, 45, 0.35), transparent);
+	}
+	.hof-section::before {
+		background: linear-gradient(90deg, transparent, rgba(196, 152, 38, 0.38), transparent);
 	}
 	.car-inner {
 		display: grid;
@@ -1205,10 +1231,11 @@ const carFeatures = [
 
 	/* ════════════════ FORMAT ════════════════ */
 	.format-section {
+		position: relative;
 		padding: 120px 0;
-		background: linear-gradient(180deg, #0b0b0f 0%, #12121a 100%);
-		border-top: 1px solid var(--border);
-		border-bottom: 1px solid var(--border);
+		background:
+			radial-gradient(ellipse 60% 50% at 50% 45%, rgba(232, 0, 45, 0.07), transparent 72%),
+			linear-gradient(180deg, #080809 0%, #111118 20%, #111118 80%, #080809 100%);
 	}
 	.format-head {
 		margin-bottom: 48px;
@@ -1299,6 +1326,7 @@ const carFeatures = [
 
 	/* ════════════════ CALENDAR ════════════════ */
 	.calendar-section {
+		position: relative;
 		padding: 120px 0;
 		background: var(--bg);
 	}
@@ -1517,7 +1545,6 @@ const carFeatures = [
 		padding: 130px 0;
 		overflow: hidden;
 		background: var(--bg);
-		border-top: 1px solid var(--border);
 	}
 	.join-bg {
 		position: absolute;
@@ -1612,8 +1639,9 @@ const carFeatures = [
 	/* ════════════════ STANDINGS & HALL OF FAME ════════════════ */
 	.standings-section {
 		padding: 130px 0;
-		background: var(--surface);
-		border-top: 1px solid var(--border);
+		background:
+			radial-gradient(ellipse 60% 50% at 20% 25%, rgba(232, 0, 45, 0.06), transparent 70%),
+			linear-gradient(180deg, #080809 0%, #101016 18%, #101016 82%, #080809 100%);
 		position: relative;
 		z-index: 1;
 	}
@@ -1745,8 +1773,9 @@ const carFeatures = [
 	/* ════════════════ HALL OF FAME ════════════════ */
 	.hof-section {
 		padding: 130px 0;
-		background: var(--bg);
-		border-top: 1px solid var(--border);
+		background:
+			radial-gradient(ellipse 65% 55% at 80% 30%, rgba(196, 152, 38, 0.07), transparent 70%),
+			linear-gradient(180deg, #080809 0%, #0d0d11 22%, #0d0d11 78%, #080809 100%);
 		position: relative;
 		z-index: 1;
 	}
