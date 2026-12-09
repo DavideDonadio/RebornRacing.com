@@ -14,11 +14,11 @@ const description =
 	"Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. 24 drivers, 10 circuits, fixed setup Formula RSS 4.";
 
 const stats = [
-	{ value: "55+", label: "Races Hosted" },
-	{ value: "75+", label: "Registered Drivers" },
-	{ value: "25+", label: "Podium Finishers" },
-	{ value: "35+", label: "Reports Closed" },
-	{ value: "4", label: "Seasons Completed" },
+	{ value: "80+", label: "Races Hosted" },
+	{ value: "80+", label: "Registered Drivers" },
+	{ value: "30+", label: "Podium Finishers" },
+	{ value: "40+", label: "Reports Closed" },
+	{ value: "5", label: "Seasons Completed" },
 ];
 
 const aboutFacts = [
@@ -38,7 +38,6 @@ const calendar = [
 		countryCode: "AT",
 		name: "Red Bull Ring",
 		country: "Spielberg, Austria",
-		badge: "opener",
 	},
 	{
 		round: "02",
@@ -47,7 +46,6 @@ const calendar = [
 		countryCode: "CA",
 		name: "Circuit Gilles-Villeneuve",
 		country: "Montreal, Canada",
-		badge: "",
 	},
 	{
 		round: "03",
@@ -56,7 +54,6 @@ const calendar = [
 		countryCode: "GB",
 		name: "Donington Park",
 		country: "Leicestershire, UK",
-		badge: "",
 	},
 	{
 		round: "04",
@@ -65,7 +62,6 @@ const calendar = [
 		countryCode: "GB",
 		name: "Silverstone Circuit",
 		country: "Northamptonshire, UK",
-		badge: "",
 	},
 	{
 		round: "05",
@@ -74,7 +70,6 @@ const calendar = [
 		countryCode: "US",
 		name: "Watkins Glen",
 		country: "New York, USA",
-		badge: "",
 	},
 	{
 		round: "06",
@@ -83,100 +78,101 @@ const calendar = [
 		countryCode: "US",
 		name: "Laguna Seca",
 		country: "California, USA",
-		badge: "",
 	},
 	{
 		round: "07",
 		date: "Mon 16 Nov",
 		isoDate: "2026-11-16",
-		countryCode: "BH",
-		name: "Bahrain International Circuit",
-		country: "Sakhir, Bahrain",
-		badge: "",
-	},
-	{
-		round: "08",
-		date: "Mon 23 Nov",
-		isoDate: "2026-11-23",
 		countryCode: "US",
 		name: "Road Atlanta",
 		country: "Braselton, USA",
-		badge: "",
 	},
 	{
-		round: "09",
+		round: "08",
 		date: "Mon 07 Dec",
 		isoDate: "2026-12-07",
-		countryCode: "JP",
-		name: "Mobility Resort Motegi",
-		country: "Tochigi Prefecture, Japan",
-		badge: "",
-	},
-	{
-		round: "10",
-		date: "Mon 14 Dec",
-		isoDate: "2026-12-14",
 		countryCode: "BR",
 		name: "Autódromo de Interlagos",
 		country: "São Paulo, Brazil",
-		badge: "finale",
 	},
 ];
 
 const seasonStories: Record<string, { car: string; summary: string }> = {
+	"Season 5": {
+		car: "Formula RSS 4",
+		summary:
+			"Relentless consistency (3 wins, 11 podiums, never outside the top 5) kept Clovis in striking distance until six-time winner Roberto Radocchia's dominant campaign ended with an unfortunate retirement at the Interlagos finale, sealing a 21.5-point title swing.",
+	},
 	"Season 4": {
 		car: "Formula RSS 3 V6",
 		summary:
-			"A commanding 10-round campaign against a 21-driver grid, clinching the championship with a 64-point margin over Davide Donadio.",
+			"Dominated with 7 wins and a 100% podium rate (15 podiums in 15 starts), sitting out two rounds and still sealing the crown by 64 points with a P12-to-P1 charge at Interlagos.",
 	},
 	"Season 3": {
 		car: "Formula Hybrid 2025",
 		summary:
-			"A close 8-round title fight among 16 drivers, holding off Brooks by 17 points to take the crown for Cubesport RT.",
+			"Swept 7 wins and 12 straight podiums across the opening six rounds to lock up the title on 183 points, withstanding Brooks's five-Feature-win late charge.",
 	},
 	"Season 2": {
 		car: "Formula RSS Supreme 25",
 		summary:
-			"Seven intense rounds with 21 entrants, emerging victorious in a tight 19-point battle ahead of Christian Capuano.",
+			"Trailed Christian Capuano early before surging ahead at Suzuka and sealing the title at Interlagos — taking 5 wins and sweeping all 7 Feature Race podiums for 197 points.",
 	},
 	"Season 1": {
 		car: "2008 F1 · McLaren",
 		summary:
-			"The inaugural 8-round, 17-driver championship — setting the league benchmark with a 49-point victory over teammate Davide Donadio.",
+			"Led wire-to-wire with 6 wins in 7 starts, surviving an 8-point mid-season gap after missing Britain to sweep the final three rounds and clinch by 49 points.",
 	},
 };
 
+const hallOfFameSeasons = [acsm.currentSeason, ...acsm.pastSeasons];
+
 // Season-aware hero status
 const nextRound = {
-	label: "Next Up · Round 10 Finale",
-	value: "Interlagos · Mon 14 Dec",
+	label: "Season 5 Complete",
+	value: "Season 6 Coming Soon",
 };
 
 const format = [
 	{
+		num: "00",
+		phase: "Driver Briefing",
+		time: "5 min",
+		start: "20:55 CET",
+		romeHour: 20,
+		romeMin: 55,
+		variant: "briefing",
+	},
+	{
+		num: "01",
 		phase: "Qualifying",
 		time: "15 min",
-		start: "19:00 UTC",
-		utcHour: 19,
-		utcMin: 0,
+		start: "21:00 CET",
+		romeHour: 21,
+		romeMin: 0,
+		variant: "quali",
 	},
 	{
-		phase: "Race",
-		time: "45 min ca.",
-		start: "19:20 UTC",
-		utcHour: 19,
-		utcMin: 20,
+		num: "02",
+		phase: "Feature Race",
+		time: "50 min",
+		start: "21:20 CET",
+		romeHour: 21,
+		romeMin: 20,
+		variant: "main",
 	},
 	{
+		num: "03",
 		phase: "Inverted Grid Sprint",
-		time: "20 min ca.",
-		start: "20:10 UTC",
-		utcHour: 20,
-		utcMin: 10,
+		time: "25 min",
+		start: "22:10 CET",
+		romeHour: 22,
+		romeMin: 10,
+		variant: "sprint",
 	},
 ];
-const calendarLeft = calendar.slice(0, 5);
-const calendarRight = calendar.slice(5, 10);
+const calendarLeft = calendar.slice(0, 4);
+const calendarRight = calendar.slice(4, 8);
 
 const carFeatures = [
 	"Fixed Setup",
@@ -210,9 +206,21 @@ const carFeatures = [
 				<a href="#format" class="nav-link">Format</a>
 				<a href="#calendar" class="nav-link">Calendar</a>
 				<a href="#standings" class="nav-link">Standings</a>
-				<a href="/manual" class="nav-link">Manual</a>
-				<ServerStatus />
-				<a href="#join" class="nav-cta">Join Season 5</a>
+				<div class="nav-utils">
+					<ServerStatus />
+					<a
+						href="https://rebornracing.com/discord"
+						class="nav-discord"
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label="Join Discord"
+						title="Join Discord"
+					>
+						<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+							<path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+						</svg>
+					</a>
+				</div>
 			</div>
 		</div>
 	</nav>
@@ -239,7 +247,7 @@ const carFeatures = [
 			<div class="hero-highlight">
 				<p class="hero-metrics">
 					<span>24 Drivers</span>
-					<span>10 Circuits</span>
+					<span>8 Circuits</span>
 					<span class="hero-metrics-champion"
 						><span>1 Champion</span></span
 					>
@@ -290,12 +298,14 @@ const carFeatures = [
 			<div class="about-grid reveal">
 				<div class="about-story">
 					<p class="section-desc">
-						Founded in May 2025, Reborn Racing is dedicated to
+						Founded in May 2025 out of a shared passion for
+						formula racing, Reborn Racing is dedicated to
 						delivering a competitive yet enjoyable sim racing
 						experience on PC.
 					</p><br />
 					<p class="section-desc">
-						The league hosts a seasonal championship open to anyone.
+						The league hosts a seasonal open-wheel championship
+						open to anyone.
 					</p>
 				</div>
 				<div class="about-facts">
@@ -322,8 +332,7 @@ const carFeatures = [
 					Lightweight, nimble, and highly responsive. The Formula RSS 4 delivers pure, wheel-to-wheel open-wheel competition with razor-sharp handling and accessible limits for close racing across every circuit.
 				</p>
 				<div class="car-actions">
-					<a href="/manual" class="btn-primary">Driver &amp; Tyre Manual</a>
-					<a href="https://ac.rebornracing.com" target="_blank" rel="noopener noreferrer" class="btn-ghost">Live Server</a>
+					<a href="/manual" class="btn-primary">Car Manual</a>
 				</div>
 			</div>
 
@@ -364,43 +373,20 @@ const carFeatures = [
 				</p>
 			</div>
 
-			<div class="format-grid reveal">
+			<div class="format-schedule reveal">
 				{
-					format.map((item, index) => (
-						<div
-							class="format-card"
-							style={`--card-index: ${index}`}
-						>
-							<div class="format-number">
-								{String(index + 1).padStart(2, "0")}
-							</div>
-							<div class="format-content">
-								<h3 class="format-phase">{item.phase}</h3>
-								<div class="format-details">
-									<div class="format-detail">
-										<span class="detail-label">
-											Duration
-										</span>
-										<span class="detail-value">
-											{item.time}
-										</span>
-									</div>
-									{item.start !== "—" && (
-										<div class="format-detail">
-											<span class="detail-label">
-												Start Time
-											</span>
-											<span
-												class="detail-value js-local-time"
-												data-utc-hour={item.utcHour}
-												data-utc-min={item.utcMin}
-											>
-												{item.start}
-											</span>
-										</div>
-									)}
-								</div>
-							</div>
+					format.map((item) => (
+						<div class={`format-row format-row--${item.variant}`}>
+							<span class="format-row-num">{item.num}</span>
+							<span class="format-row-phase">{item.phase}</span>
+							<span class="format-row-dur">{item.time}</span>
+							<span
+								class="format-row-time js-local-time"
+								data-rome-hour={item.romeHour}
+								data-rome-min={item.romeMin}
+							>
+								{item.start}
+							</span>
 						</div>
 					))
 				}
@@ -415,7 +401,7 @@ const carFeatures = [
 				<p class="label">Season 5 · 2026</p>
 				<h2 class="section-title">Calendar</h2>
 				<p class="calendar-sub section-desc">
-					Mondays - 10 rounds - September through December
+					Mondays - 8 rounds - September through December
 				</p>
 			</div>
 
@@ -546,19 +532,19 @@ const carFeatures = [
 	</section>
 
 	{
-		acsm.pastSeasons.length > 0 && (
+		hallOfFameSeasons.length > 0 && (
 			<section class="hof-section" id="hall-of-fame">
 				<div class="wrap">
 					<div class="hof-head reveal">
 						<p class="label">League Legacy · Past Champions</p>
 						<h2 class="section-title">Hall of Fame</h2>
 						<p class="hof-sub section-desc">
-							Every champion who conquered the grid across four completed seasons.
+							Every champion who conquered the grid across five completed seasons.
 						</p>
 					</div>
 					<div class="hof-grid reveal">
 						{
-							acsm.pastSeasons.map((s) => {
+							hallOfFameSeasons.map((s) => {
 								const champ = s.drivers[0];
 								if (!champ) return null;
 								const story = seasonStories[s.shortName];
@@ -576,7 +562,6 @@ const carFeatures = [
 										<h3 class="hof-driver" title={champ.driver}>{champ.driver}</h3>
 										<p class="hof-team">{champ.team || "Independent"}</p>
 										{story && <p class="hof-summary">{story.summary}</p>}
-										<span class="hof-link">View Championship ↗</span>
 									</a>
 								);
 							})
@@ -597,10 +582,6 @@ const carFeatures = [
 					<span class="join-title-line">Bring your pace</span>
 					<span class="join-title-line">Earn your place.</span>
 				</h2>
-				<p class="join-sub section-desc">
-					24 seats. Applications are reviewed to keep the grid
-					balanced and racing standards high.
-				</p>
 				<div class="join-actions">
 					<a
 						href="https://rebornracing.com/discord"
@@ -659,8 +640,8 @@ const carFeatures = [
 		color: #fff;
 		font-family: var(--font-cond);
 		font-weight: 700;
-		font-size: 14px;
-		letter-spacing: 0.18em;
+		font-size: 17px;
+		letter-spacing: 0.16em;
 		text-transform: uppercase;
 		padding: 18px 40px;
 		border: 2px solid var(--red);
@@ -680,9 +661,9 @@ const carFeatures = [
 		align-items: center;
 		color: var(--white);
 		font-family: var(--font-cond);
-		font-weight: 500;
-		font-size: 14px;
-		letter-spacing: 0.18em;
+		font-weight: 600;
+		font-size: 17px;
+		letter-spacing: 0.16em;
 		text-transform: uppercase;
 		padding: 18px 40px;
 		border: 2px solid var(--border-mid);
@@ -712,22 +693,25 @@ const carFeatures = [
 		-webkit-backdrop-filter: blur(20px);
 	}
 	.nav-inner {
-		max-width: 1400px;
+		max-width: 1160px;
 		margin: 0 auto;
 		padding: 0 40px;
 		height: 84px;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: 24px;
 	}
 	.nav-brand {
 		display: flex;
 		align-items: center;
 		gap: 0;
+		flex-shrink: 0;
 	}
 	.nav-brand-name {
 		font-family: var(--font-display);
 		font-size: 32px;
+		line-height: 1;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		display: inline-flex;
@@ -743,7 +727,7 @@ const carFeatures = [
 	.nav-links {
 		display: flex;
 		align-items: center;
-		gap: 40px;
+		gap: 28px;
 	}
 	.nav-links a {
 		font-family: var(--font-cond);
@@ -756,16 +740,27 @@ const carFeatures = [
 	.nav-links a:hover {
 		color: #ffffff;
 	}
-	.nav-cta {
-		background: var(--red) !important;
-		color: #fff !important;
-		padding: 10px 24px !important;
-		font-size: 19px !important;
-		font-weight: 700 !important;
-		letter-spacing: 0.16em !important;
+	.nav-utils {
+		display: flex;
+		align-items: center;
+		gap: 10px;
 	}
-	.nav-cta:hover {
-		background: #c5001f !important;
+	.nav-discord {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 38px;
+		height: 38px;
+		border-radius: 6px;
+		background: rgba(255, 255, 255, 0.05);
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		color: #ffffff !important;
+		transition: background 0.2s, border-color 0.2s, transform 0.2s;
+	}
+	.nav-discord:hover {
+		background: #5865f2;
+		border-color: #5865f2;
+		transform: translateY(-1px);
 	}
 
 	.mobile-toggle {
@@ -892,12 +887,12 @@ const carFeatures = [
 	}
 	.hero-title-reborn {
 		display: block;
-		font-size: clamp(96px, 15vw, 210px);
+		font-size: clamp(108px, 17vw, 240px);
 		color: #ffffff;
 	}
 	.hero-title-racing {
 		display: block;
-		font-size: clamp(96px, 15vw, 210px);
+		font-size: clamp(108px, 17vw, 240px);
 		-webkit-text-stroke: 2.5px var(--red);
 		color: transparent;
 	}
@@ -920,7 +915,7 @@ const carFeatures = [
 		display: inline-flex;
 		align-items: center;
 		font-family: var(--font-cond);
-		font-size: clamp(18px, 2.2vw, 28px);
+		font-size: clamp(20px, 2.5vw, 32px);
 		font-weight: 700;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
@@ -949,14 +944,14 @@ const carFeatures = [
 	}
 	.hero-launch-label {
 		font-family: var(--font-cond);
-		font-size: 16px;
+		font-size: 18px;
 		letter-spacing: 0.18em;
 		text-transform: uppercase;
 		color: #f2d5dc;
 	}
 	.hero-launch-date {
 		font-family: var(--font-cond);
-		font-size: clamp(20px, 2.4vw, 28px);
+		font-size: clamp(22px, 2.6vw, 32px);
 		font-weight: 700;
 		line-height: 1;
 		letter-spacing: 0.06em;
@@ -1079,7 +1074,7 @@ const carFeatures = [
 	.about-fact-label {
 		margin: 0;
 		font-family: var(--font-cond);
-		font-size: 16px;
+		font-size: 19px;
 		font-weight: 700;
 		letter-spacing: 0.2em;
 		text-transform: uppercase;
@@ -1088,7 +1083,7 @@ const carFeatures = [
 	.about-fact-value {
 		margin: 10px 0 0;
 		font-family: var(--font-cond);
-		font-size: 22px;
+		font-size: 28px;
 		font-weight: 600;
 		letter-spacing: 0.03em;
 		color: #ffffff;
@@ -1199,84 +1194,84 @@ const carFeatures = [
 		margin-top: 18px;
 	}
 
-	.format-grid {
-		display: flex;
-		flex-wrap: nowrap;
-		gap: 20px;
-		overflow-x: auto;
-		padding-bottom: 6px;
-		scrollbar-width: thin;
-	}
-	.format-card {
-		background: var(--surface2);
+	.format-schedule {
 		border: 1px solid var(--border);
-		padding: 32px 24px;
-		display: flex;
-		flex-direction: column;
-		gap: 20px;
-		flex: 1 1 0;
-		min-width: 280px;
-		transition:
-			background 0.2s,
-			border-color 0.2s;
-		position: relative;
-		overflow: hidden;
+		background: var(--bg);
 	}
-	.format-card::before {
-		content: "";
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		height: 3px;
-		background: var(--red);
-	}
-	.format-card:hover {
-		background: #1f1f28;
-		border-color: rgba(255, 255, 255, 0.15);
-	}
-	.format-number {
-		font-family: var(--font-display);
-		font-size: 36px;
-		line-height: 1;
-		color: rgba(255, 255, 255, 0.12);
-	}
-	.format-phase {
-		font-family: var(--font-cond);
-		font-size: 32px;
-		font-weight: 600;
-		letter-spacing: 0.02em;
-		color: #ffffff;
-		margin: 0;
-	}
-	.format-details {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-	}
-	.format-detail {
-		display: flex;
-		justify-content: space-between;
+	.format-row {
+		display: grid;
+		grid-template-columns: 64px 1.6fr 1fr 1fr;
 		align-items: center;
-		padding-bottom: 12px;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+		gap: 20px;
+		padding: 24px 28px;
+		border-bottom: 1px solid var(--border);
+		border-left: 3px solid transparent;
+		transition: background 0.2s, border-color 0.2s;
 	}
-	.format-detail:last-child {
+	.format-row:last-child {
 		border-bottom: none;
-		padding-bottom: 0;
 	}
-	.detail-label {
+	.format-row:hover {
+		background: var(--surface2);
+	}
+	.format-row--main {
+		border-left-color: var(--red);
+		background: linear-gradient(90deg, rgba(232, 0, 45, 0.1), transparent 55%);
+	}
+	.format-row--sprint {
+		border-left-color: var(--gold);
+	}
+	.format-row-num {
+		font-family: var(--font-display);
+		font-size: 32px;
+		line-height: 1;
+		color: var(--grey);
+	}
+	.format-row--main .format-row-num {
+		color: var(--red);
+	}
+	.format-row--sprint .format-row-num {
+		color: var(--gold);
+	}
+	.format-row-phase {
+		font-family: var(--font-display);
+		font-size: clamp(26px, 2.5vw, 34px);
+		line-height: 1;
+		letter-spacing: 0.03em;
+		color: #ffffff;
+	}
+	.format-row-dur {
 		font-family: var(--font-cond);
-		font-size: 20px;
+		font-size: 22px;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--grey-light);
+	}
+	.format-row-time {
+		font-family: var(--font-cond);
+		font-size: 22px;
+		font-weight: 700;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: var(--grey-mid);
-	}
-	.detail-value {
-		font-family: var(--font-cond);
-		font-size: 26px;
-		font-weight: 600;
 		color: #ffffff;
+		text-align: right;
+	}
+	@media (max-width: 768px) {
+		.format-row {
+			grid-template-columns: 44px 1fr;
+			gap: 8px 14px;
+			padding: 18px 20px;
+		}
+		.format-row-dur {
+			grid-column: 2;
+			font-size: 18px;
+		}
+		.format-row-time {
+			grid-column: 2;
+			text-align: left;
+			font-size: 18px;
+		}
 	}
 
 	/* ════════════════ CALENDAR ════════════════ */
@@ -1525,7 +1520,7 @@ const carFeatures = [
 		line-height: 0.92;
 		letter-spacing: 0.02em;
 		margin-top: 18px;
-		margin-bottom: 28px;
+		margin-bottom: 44px;
 	}
 	.join-title-line {
 		display: block;
@@ -1626,11 +1621,11 @@ const carFeatures = [
 		border: none;
 		color: var(--grey-mid);
 		font-family: var(--font-cond);
-		font-size: 14px;
+		font-size: 16px;
 		font-weight: 700;
 		letter-spacing: 0.16em;
 		text-transform: uppercase;
-		padding: 12px 22px;
+		padding: 12px 24px;
 		cursor: pointer;
 		transition: background 0.2s, color 0.2s;
 	}
@@ -1639,8 +1634,8 @@ const carFeatures = [
 		color: #ffffff;
 	}
 	.standings-full-link {
-		padding: 12px 22px;
-		font-size: 13px;
+		padding: 12px 24px;
+		font-size: 16px;
 	}
 	.standings-panel {
 		display: none;
@@ -1672,7 +1667,7 @@ const carFeatures = [
 	}
 	.standings-table :global(.standings-pos) {
 		font-family: var(--font-display);
-		font-size: 24px;
+		font-size: 28px;
 		line-height: 1;
 		color: var(--grey);
 	}
@@ -1690,7 +1685,7 @@ const carFeatures = [
 	}
 	.standings-table :global(.standings-name) {
 		font-family: var(--font-cond);
-		font-size: 20px;
+		font-size: 24px;
 		font-weight: 700;
 		letter-spacing: 0.04em;
 		color: var(--white);
@@ -1700,7 +1695,7 @@ const carFeatures = [
 	}
 	.standings-table :global(.standings-team) {
 		font-family: var(--font-cond);
-		font-size: 16px;
+		font-size: 18px;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--grey-mid);
@@ -1711,14 +1706,14 @@ const carFeatures = [
 	}
 	.standings-table :global(.standings-pts) {
 		font-family: var(--font-display);
-		font-size: 24px;
+		font-size: 28px;
 		line-height: 1;
 		color: var(--white);
 		text-align: right;
 	}
 	.standings-table :global(.standings-pts small) {
 		font-family: var(--font-cond);
-		font-size: 12px;
+		font-size: 14px;
 		letter-spacing: 0.14em;
 		color: var(--red);
 		margin-left: 3px;
@@ -1758,6 +1753,12 @@ const carFeatures = [
 		border-color: var(--gold);
 		background: var(--surface2);
 	}
+	.hof-card:first-child:nth-last-child(odd) {
+		grid-column: 1 / -1;
+		background:
+			radial-gradient(ellipse 60% 100% at 100% 50%, rgba(196, 152, 38, 0.12), transparent 70%),
+			var(--surface);
+	}
 	.hof-card-top {
 		display: flex;
 		justify-content: space-between;
@@ -1767,7 +1768,7 @@ const carFeatures = [
 	}
 	.hof-season {
 		font-family: var(--font-cond);
-		font-size: 15px;
+		font-size: 19px;
 		font-weight: 700;
 		letter-spacing: 0.2em;
 		text-transform: uppercase;
@@ -1808,15 +1809,6 @@ const carFeatures = [
 		color: var(--grey-mid);
 		margin-top: 6px;
 		flex: 1;
-	}
-	.hof-link {
-		font-family: var(--font-cond);
-		font-size: 17px;
-		font-weight: 700;
-		letter-spacing: 0.16em;
-		text-transform: uppercase;
-		color: var(--gold);
-		margin-top: 10px;
 	}
 
 	@media (max-width: 900px) {
@@ -1955,7 +1947,8 @@ const carFeatures = [
 			grid-template-columns: 1fr;
 		}
 		.format-grid {
-			gap: 20px;
+			grid-template-columns: 1fr;
+			gap: 18px;
 		}
 		.calendar-section .wrap {
 			max-width: 1160px;
@@ -2390,16 +2383,32 @@ const carFeatures = [
 		statsObserver.observe(statsStrip);
 	}
 
-	// Convert UTC session times to visitor's local time
+	// Convert Europe/Rome session times to visitor's local time
+	function romeTimeToDate(hour: number, minute: number): Date {
+		const now = new Date();
+		const guess = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hour, minute, 0));
+		const parts = new Intl.DateTimeFormat("en-US", {
+			timeZone: "Europe/Rome",
+			hour12: false,
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+			hour: "2-digit",
+			minute: "2-digit",
+		}).formatToParts(guess);
+		const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
+		const romeAsUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"), 0);
+		const offsetMs = romeAsUtc - guess.getTime();
+		return new Date(guess.getTime() - offsetMs);
+	}
+
 	document.querySelectorAll<HTMLElement>(".js-local-time").forEach((el) => {
-		const h = Number(el.dataset.utcHour);
-		const m = Number(el.dataset.utcMin);
+		const h = Number(el.dataset.romeHour);
+		const m = Number(el.dataset.romeMin);
 		if (Number.isNaN(h) || Number.isNaN(m)) return;
-		const d = new Date();
-		d.setUTCHours(h, m, 0, 0);
-		const localStr = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-		const utcStr = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} UTC`;
-		el.textContent = `${utcStr} (${localStr} local)`;
+		const localDate = romeTimeToDate(h, m);
+		const localStr = localDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+		el.textContent = `${localStr} local`;
 	});
 
 	// Highlight next upcoming round in Calendar & Hero
