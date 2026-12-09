@@ -3,7 +3,23 @@ import Layout from "../layouts/Layout.astro";
 import ServerStatus from "../components/ServerStatus.astro";
 import carImage from "../assets/imgs/formula_rss_4.jpeg";
 import heroImage from "../assets/imgs/hero-bg.png";
+import champion1 from "../assets/imgs/champions/champion-1.jpg";
+import champion3 from "../assets/imgs/champions/champion-3.jpg";
+import champion4 from "../assets/imgs/champions/champion-4.jpg";
+import champion5 from "../assets/imgs/champions/champion-5.jpg";
+import champion6 from "../assets/imgs/champions/champion-6.jpg";
+import champion7 from "../assets/imgs/champions/champion-7.jpg";
 import { fetchAcsmOverview } from "../lib/acsm";
+
+const heroImages = [
+	{ src: heroImage.src, pos: "62% 25%" },
+	{ src: champion1.src, pos: "50% 45%", transform: "scale(1.22) translateX(-7%)" },
+	{ src: champion3.src, pos: "55% 30%" },
+	{ src: champion4.src, pos: "40% 25%" },
+	{ src: champion5.src, pos: "55% 80%" },
+	{ src: champion6.src, pos: "50% 70%" },
+	{ src: champion7.src, pos: "50% 0%", transform: "scale(1.24) translateX(7%)" },
+];
 
 const acsm = await fetchAcsmOverview();
 const currentDrivers = acsm.currentSeason.drivers.slice(0, 10);
@@ -230,7 +246,29 @@ const carFeatures = [
 	<!-- ══════════════════════════ HERO ══════════════════════════ -->
 	<section class="hero">
 		<div class="hero-bg" aria-hidden="true">
-			<img src={heroImage.src} alt="" class="hero-bg-img" decoding="async" />
+			<img
+				id="heroBgImg"
+				src={heroImage.src}
+				data-hero-images={JSON.stringify(heroImages)}
+				alt=""
+				class="hero-bg-img"
+				decoding="async"
+			/>
+			<script is:inline>
+				(function () {
+					var el = document.getElementById("heroBgImg");
+					if (!el) return;
+					try {
+						var list = JSON.parse(el.getAttribute("data-hero-images") || "[]");
+						if (list.length > 0) {
+							var pick = list[Math.floor(Math.random() * list.length)];
+							el.src = pick.src;
+							if (pick.pos) el.style.objectPosition = pick.pos;
+							el.style.transform = pick.transform || "";
+						}
+					} catch (e) {}
+				})();
+			</script>
 			<div class="hero-bg-scrim"></div>
 			<div class="hero-glow"></div>
 			<div class="hero-stripe"></div>
@@ -607,6 +645,20 @@ const carFeatures = [
 			<p class="footer-meta">2026 · Assetto Corsa League</p>
 		</div>
 	</footer>
+
+	<button
+		type="button"
+		class="sound-float"
+		id="soundFloatBtn"
+		aria-label="Play theme music"
+		aria-pressed="false"
+	>
+		<span class="sound-eq" aria-hidden="true">
+			<span></span><span></span><span></span>
+		</span>
+		<span class="sound-label">Red Flag</span>
+	</button>
+	<audio id="bgThemeAudio" src="/audio/theme.mp3" loop preload="none"></audio>
 </Layout>
 
 <style>
@@ -770,6 +822,86 @@ const carFeatures = [
 		background: #5865f2;
 		border-color: #5865f2;
 		transform: translateY(-1px);
+	}
+
+	/* ── Floating Sound Pill (Top-Right below Navbar) ── */
+	.sound-float {
+		position: fixed;
+		top: 100px;
+		right: 24px;
+		z-index: 90;
+		display: inline-flex;
+		align-items: center;
+		gap: 12px;
+		padding: 10px 18px;
+		border-radius: 999px;
+		background: rgba(232, 0, 45, 0.16);
+		backdrop-filter: blur(14px);
+		-webkit-backdrop-filter: blur(14px);
+		border: 1px solid rgba(232, 0, 45, 0.55);
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 18px rgba(232, 0, 45, 0.22);
+		color: #ffffff;
+		cursor: pointer;
+		transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+	}
+	.sound-float:hover {
+		transform: translateY(-2px);
+		border-color: var(--red);
+		box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), 0 0 24px rgba(232, 0, 45, 0.35);
+	}
+	.sound-eq {
+		display: inline-flex;
+		align-items: flex-end;
+		gap: 3px;
+		height: 16px;
+	}
+	.sound-eq span {
+		display: block;
+		width: 3px;
+		border-radius: 2px;
+		background: var(--red);
+		transition: height 0.2s, background-color 0.2s;
+	}
+	.sound-eq span:nth-child(1) { height: 6px; }
+	.sound-eq span:nth-child(2) { height: 12px; }
+	.sound-eq span:nth-child(3) { height: 8px; }
+	.sound-float.is-playing {
+		background: rgba(34, 197, 94, 0.18);
+		border-color: rgba(34, 197, 94, 0.65);
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 20px rgba(34, 197, 94, 0.28);
+	}
+	.sound-float.is-playing:hover {
+		border-color: #22c55e;
+		box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), 0 0 26px rgba(34, 197, 94, 0.4);
+	}
+	.sound-float.is-playing .sound-eq span {
+		background: #22c55e;
+		animation: eqBounce 0.75s ease-in-out infinite alternate;
+	}
+	.sound-float.is-playing .sound-eq span:nth-child(2) {
+		animation-delay: 0.2s;
+	}
+	.sound-float.is-playing .sound-eq span:nth-child(3) {
+		animation-delay: 0.4s;
+	}
+	.sound-label {
+		font-family: var(--font-cond);
+		font-size: 16px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: #ffffff;
+	}
+	@keyframes eqBounce {
+		0% { height: 4px; }
+		100% { height: 16px; }
+	}
+	@media (max-width: 600px) {
+		.sound-float {
+			top: 98px;
+			right: 22px;
+			padding: 8px 14px;
+		}
 	}
 
 	.mobile-toggle {
@@ -987,6 +1119,7 @@ const carFeatures = [
 	.hero-actions {
 		margin-top: 44px;
 		display: flex;
+		align-items: center;
 		gap: 16px;
 		flex-wrap: wrap;
 		opacity: 0;
@@ -1052,14 +1185,6 @@ const carFeatures = [
 	}
 
 	/* ════════════════ ABOUT ════════════════ */
-	.hero,
-	.about,
-	.car-section,
-	.calendar-section,
-	.join-section,
-	.footer {
-		margin-inline: clamp(12px, 2.4vw, 28px);
-	}
 
 	.about {
 		padding: 120px 0;
@@ -2101,11 +2226,6 @@ const carFeatures = [
 			flex-direction: column;
 			align-items: center;
 		}
-		.calendar-section,
-		.join-section,
-		.footer {
-			margin-inline: 10px;
-		}
 		.nav-links a:not(.nav-cta) {
 			display: block;
 			font-size: 24px;
@@ -2483,6 +2603,33 @@ const carFeatures = [
 			labelEl.textContent = `Next Up · Round ${nextRow.dataset.round}`;
 			dateEl.textContent = `${nextRow.dataset.name} · ${nextRow.dataset.date}`;
 		}
+	}
+
+	// Floating sound pill: click to play, click again to mute/pause
+	const soundBtn = document.getElementById("soundFloatBtn");
+	const soundLabel = soundBtn?.querySelector(".sound-label");
+	const themeAudio = document.getElementById("bgThemeAudio") as HTMLAudioElement | null;
+	if (soundBtn && themeAudio) {
+		themeAudio.volume = 0.35;
+		soundBtn.addEventListener("click", async () => {
+			if (themeAudio.paused) {
+				try {
+					await themeAudio.play();
+					soundBtn.classList.add("is-playing");
+					soundBtn.setAttribute("aria-pressed", "true");
+					soundBtn.setAttribute("aria-label", "Mute theme music");
+					if (soundLabel) soundLabel.textContent = "Lights Out";
+				} catch {
+					// Audio playback blocked
+				}
+			} else {
+				themeAudio.pause();
+				soundBtn.classList.remove("is-playing");
+				soundBtn.setAttribute("aria-pressed", "false");
+				soundBtn.setAttribute("aria-label", "Play theme music");
+				if (soundLabel) soundLabel.textContent = "Red Flag";
+			}
+		});
 	}
 
 	// Highlight active navbar link for the section currently in view
