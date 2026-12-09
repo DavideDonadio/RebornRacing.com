@@ -2,10 +2,16 @@
 import Layout from "../layouts/Layout.astro";
 import ServerStatus from "../components/ServerStatus.astro";
 import carImage from "../assets/imgs/formula_rss_4.jpeg";
+import { fetchAcsmOverview } from "../lib/acsm";
+
+const acsm = await fetchAcsmOverview();
+const currentDrivers = acsm.currentSeason.drivers.slice(0, 10);
+const currentTeams = acsm.currentSeason.teams.slice(0, 8);
+const currentChampUrl = `https://ac.rebornracing.com/championship/${acsm.currentSeason.id}`;
 
 const title = "Reborn Racing";
 const description =
-	"Reborn Racing — Season 5 launches September 14th. 24 drivers, 10 circuits. The most competitive season yet.";
+	"Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. 24 drivers, 10 circuits, fixed setup Formula RSS 4.";
 
 const stats = [
 	{ value: "55+", label: "Races Hosted" },
@@ -28,6 +34,7 @@ const calendar = [
 	{
 		round: "01",
 		date: "Mon 14 Sep",
+		isoDate: "2026-09-14",
 		countryCode: "AT",
 		name: "Red Bull Ring",
 		country: "Spielberg, Austria",
@@ -36,6 +43,7 @@ const calendar = [
 	{
 		round: "02",
 		date: "Mon 21 Sep",
+		isoDate: "2026-09-21",
 		countryCode: "CA",
 		name: "Circuit Gilles-Villeneuve",
 		country: "Montreal, Canada",
@@ -44,6 +52,7 @@ const calendar = [
 	{
 		round: "03",
 		date: "Mon 05 Oct",
+		isoDate: "2026-10-05",
 		countryCode: "GB",
 		name: "Donington Park",
 		country: "Leicestershire, UK",
@@ -52,6 +61,7 @@ const calendar = [
 	{
 		round: "04",
 		date: "Mon 12 Oct",
+		isoDate: "2026-10-12",
 		countryCode: "GB",
 		name: "Silverstone Circuit",
 		country: "Northamptonshire, UK",
@@ -60,6 +70,7 @@ const calendar = [
 	{
 		round: "05",
 		date: "Mon 26 Oct",
+		isoDate: "2026-10-26",
 		countryCode: "US",
 		name: "Watkins Glen",
 		country: "New York, USA",
@@ -68,6 +79,7 @@ const calendar = [
 	{
 		round: "06",
 		date: "Mon 02 Nov",
+		isoDate: "2026-11-02",
 		countryCode: "US",
 		name: "Laguna Seca",
 		country: "California, USA",
@@ -76,6 +88,7 @@ const calendar = [
 	{
 		round: "07",
 		date: "Mon 16 Nov",
+		isoDate: "2026-11-16",
 		countryCode: "BH",
 		name: "Bahrain International Circuit",
 		country: "Sakhir, Bahrain",
@@ -84,6 +97,7 @@ const calendar = [
 	{
 		round: "08",
 		date: "Mon 23 Nov",
+		isoDate: "2026-11-23",
 		countryCode: "US",
 		name: "Road Atlanta",
 		country: "Braselton, USA",
@@ -92,6 +106,7 @@ const calendar = [
 	{
 		round: "09",
 		date: "Mon 07 Dec",
+		isoDate: "2026-12-07",
 		countryCode: "JP",
 		name: "Mobility Resort Motegi",
 		country: "Tochigi Prefecture, Japan",
@@ -100,6 +115,7 @@ const calendar = [
 	{
 		round: "10",
 		date: "Mon 14 Dec",
+		isoDate: "2026-12-14",
 		countryCode: "BR",
 		name: "Autódromo de Interlagos",
 		country: "São Paulo, Brazil",
@@ -107,27 +123,68 @@ const calendar = [
 	},
 ];
 
+const seasonStories: Record<string, { car: string; summary: string }> = {
+	"Season 4": {
+		car: "Formula RSS 3 V6",
+		summary:
+			"A commanding 10-round campaign against a 21-driver grid, clinching the championship with a 64-point margin over Davide Donadio.",
+	},
+	"Season 3": {
+		car: "Formula Hybrid 2025",
+		summary:
+			"A close 8-round title fight among 16 drivers, holding off Brooks by 17 points to take the crown for Cubesport RT.",
+	},
+	"Season 2": {
+		car: "Formula RSS Supreme 25",
+		summary:
+			"Seven intense rounds with 21 entrants, emerging victorious in a tight 19-point battle ahead of Christian Capuano.",
+	},
+	"Season 1": {
+		car: "2008 F1 · McLaren",
+		summary:
+			"The inaugural 8-round, 17-driver championship — setting the league benchmark with a 49-point victory over teammate Davide Donadio.",
+	},
+};
+
+// Season-aware hero status
+const nextRound = {
+	label: "Next Up · Round 10 Finale",
+	value: "Interlagos · Mon 14 Dec",
+};
+
 const format = [
 	{
 		phase: "Qualifying",
 		time: "15 min",
 		start: "19:00 UTC",
+		utcHour: 19,
+		utcMin: 0,
 	},
 	{
 		phase: "Race",
 		time: "45 min ca.",
 		start: "19:20 UTC",
+		utcHour: 19,
+		utcMin: 20,
 	},
 	{
 		phase: "Inverted Grid Sprint",
 		time: "20 min ca.",
 		start: "20:10 UTC",
+		utcHour: 20,
+		utcMin: 10,
 	},
 ];
 const calendarLeft = calendar.slice(0, 5);
 const calendarRight = calendar.slice(5, 10);
 
-const carFeatures = ["Fixed Setup", "High Downforce", "Open Wheel"];
+const carFeatures = [
+	"Fixed Setup",
+	"High Downforce",
+	"Open Wheel",
+	"Push-to-Pass +0.20 bar",
+	"S / M / H Tyres",
+];
 ---
 
 <Layout title={title} description={description}>
@@ -152,6 +209,8 @@ const carFeatures = ["Fixed Setup", "High Downforce", "Open Wheel"];
 				<a href="#car" class="nav-link">Car</a>
 				<a href="#format" class="nav-link">Format</a>
 				<a href="#calendar" class="nav-link">Calendar</a>
+				<a href="#standings" class="nav-link">Standings</a>
+				<a href="/manual" class="nav-link">Manual</a>
 				<ServerStatus />
 				<a href="#join" class="nav-cta">Join Season 5</a>
 			</div>
@@ -185,9 +244,9 @@ const carFeatures = ["Fixed Setup", "High Downforce", "Open Wheel"];
 						><span>1 Champion</span></span
 					>
 				</p>
-				<p class="hero-launch-line">
-					<span class="hero-launch-label">Season 5 Launches</span>
-					<span class="hero-launch-date">September 14th</span>
+				<p class="hero-launch-line" id="heroSeasonStatus">
+					<span class="hero-launch-label">{nextRound.label}</span>
+					<span class="hero-launch-date">{nextRound.value}</span>
 				</p>
 			</div>
 
@@ -262,6 +321,10 @@ const carFeatures = ["Fixed Setup", "High Downforce", "Open Wheel"];
 				<p class="car-desc section-desc">
 					Lightweight, nimble, and highly responsive. The Formula RSS 4 delivers pure, wheel-to-wheel open-wheel competition with razor-sharp handling and accessible limits for close racing across every circuit.
 				</p>
+				<div class="car-actions">
+					<a href="/manual" class="btn-primary">Driver &amp; Tyre Manual</a>
+					<a href="https://ac.rebornracing.com" target="_blank" rel="noopener noreferrer" class="btn-ghost">Live Server</a>
+				</div>
 			</div>
 
 			<div class="car-visual reveal">
@@ -327,7 +390,11 @@ const carFeatures = ["Fixed Setup", "High Downforce", "Open Wheel"];
 											<span class="detail-label">
 												Start Time
 											</span>
-											<span class="detail-value">
+											<span
+												class="detail-value js-local-time"
+												data-utc-hour={item.utcHour}
+												data-utc-min={item.utcMin}
+											>
 												{item.start}
 											</span>
 										</div>
@@ -357,7 +424,11 @@ const carFeatures = ["Fixed Setup", "High Downforce", "Open Wheel"];
 					{
 						calendarLeft.map((r) => (
 							<div
-								class={`cal-row ${r.badge ? `cal-row--${r.badge}` : ""}`}
+								class="cal-row"
+								data-iso={r.isoDate}
+								data-round={r.round}
+								data-name={r.name}
+								data-date={r.date}
 							>
 								<div class="cal-round">{r.round}</div>
 								<div class="cal-date">{r.date}</div>
@@ -378,14 +449,6 @@ const carFeatures = ["Fixed Setup", "High Downforce", "Open Wheel"];
 									<span class="cal-name">{r.name}</span>
 									<span class="cal-country">{r.country}</span>
 								</div>
-								{r.badge === "opener" && (
-									<span class="badge badge--red">Opener</span>
-								)}
-								{r.badge === "finale" && (
-									<span class="badge badge--gold">
-										Finale
-									</span>
-								)}
 							</div>
 						))
 					}
@@ -395,7 +458,11 @@ const carFeatures = ["Fixed Setup", "High Downforce", "Open Wheel"];
 					{
 						calendarRight.map((r) => (
 							<div
-								class={`cal-row ${r.badge ? `cal-row--${r.badge}` : ""}`}
+								class="cal-row"
+								data-iso={r.isoDate}
+								data-round={r.round}
+								data-name={r.name}
+								data-date={r.date}
 							>
 								<div class="cal-round">{r.round}</div>
 								<div class="cal-date">{r.date}</div>
@@ -416,16 +483,6 @@ const carFeatures = ["Fixed Setup", "High Downforce", "Open Wheel"];
 									<span class="cal-name">{r.name}</span>
 									<span class="cal-country">{r.country}</span>
 								</div>
-								{r.badge === "opener" && (
-									<span class="badge badge--red">
-										Season Opener
-									</span>
-								)}
-								{r.badge === "finale" && (
-									<span class="badge badge--gold">
-										Finale
-									</span>
-								)}
 							</div>
 						))
 					}
@@ -433,6 +490,102 @@ const carFeatures = ["Fixed Setup", "High Downforce", "Open Wheel"];
 			</div>
 		</div>
 	</section>
+
+	<!-- ══════════════════════════ STANDINGS & HALL OF FAME ══════════════════════════ -->
+	<section class="standings-section" id="standings" data-champ-id={acsm.currentSeason.id}>
+		<div class="wrap">
+			<div class="standings-head reveal">
+				<div>
+					<p class="label">Live Championship · {acsm.currentSeason.shortName}</p>
+					<h2 class="section-title">Standings</h2>
+					<p class="standings-sub section-desc">
+						Synced directly with our Assetto Corsa Server Manager.
+					</p>
+				</div>
+				<div class="standings-controls">
+					<div class="standings-tabs" role="tablist" aria-label="Standings view">
+						<button type="button" class="standings-tab is-active" data-tab="drivers" role="tab" aria-selected="true">Drivers</button>
+						<button type="button" class="standings-tab" data-tab="teams" role="tab" aria-selected="false">Teams</button>
+					</div>
+					<a href={currentChampUrl} target="_blank" rel="noopener noreferrer" class="btn-ghost standings-full-link">Full Table ↗</a>
+				</div>
+			</div>
+
+			<div class="standings-grid reveal">
+				<div class="standings-panel is-active" data-panel="drivers">
+					<div class="standings-table" id="liveDriversTable">
+						{
+							currentDrivers.map((d) => (
+								<div class={`standings-row ${d.pos <= 3 ? `standings-row--p${d.pos}` : ""}`}>
+									<span class="standings-pos">{String(d.pos).padStart(2, "0")}</span>
+									<span class="standings-name">{d.driver}</span>
+									<span class="standings-team">{d.team || "Independent"}</span>
+									<span class="standings-pts">{d.points} <small>PTS</small></span>
+								</div>
+							))
+						}
+					</div>
+				</div>
+
+				<div class="standings-panel" data-panel="teams">
+					<div class="standings-table" id="liveTeamsTable">
+						{
+							currentTeams.map((t) => (
+								<div class={`standings-row standings-row--team ${t.pos <= 3 ? `standings-row--p${t.pos}` : ""}`}>
+									<span class="standings-pos">{String(t.pos).padStart(2, "0")}</span>
+									<span class="standings-name">{t.team}</span>
+									<span class="standings-pts">{t.points} <small>PTS</small></span>
+								</div>
+							))
+						}
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</section>
+
+	{
+		acsm.pastSeasons.length > 0 && (
+			<section class="hof-section" id="hall-of-fame">
+				<div class="wrap">
+					<div class="hof-head reveal">
+						<p class="label">League Legacy · Past Champions</p>
+						<h2 class="section-title">Hall of Fame</h2>
+						<p class="hof-sub section-desc">
+							Every champion who conquered the grid across four completed seasons.
+						</p>
+					</div>
+					<div class="hof-grid reveal">
+						{
+							acsm.pastSeasons.map((s) => {
+								const champ = s.drivers[0];
+								if (!champ) return null;
+								const story = seasonStories[s.shortName];
+								return (
+									<a
+										href={`https://ac.rebornracing.com/championship/${s.id}`}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="hof-card"
+									>
+										<div class="hof-card-top">
+											<span class="hof-season">{s.shortName} Champion</span>
+											{story && <span class="hof-car">{story.car}</span>}
+										</div>
+										<h3 class="hof-driver" title={champ.driver}>{champ.driver}</h3>
+										<p class="hof-team">{champ.team || "Independent"}</p>
+										{story && <p class="hof-summary">{story.summary}</p>}
+										<span class="hof-link">View Championship ↗</span>
+									</a>
+								);
+							})
+						}
+					</div>
+				</div>
+			</section>
+		)
+	}
 
 	<!-- ══════════════════════════ JOIN CTA ══════════════════════════ -->
 	<section class="join-section" id="join">
@@ -792,7 +945,7 @@ const carFeatures = ["Fixed Setup", "High Downforce", "Open Wheel"];
 		position: relative;
 		overflow: hidden;
 		border-bottom: 2px solid var(--red-line);
-		animation: launchBlip 2.1s 1.1s linear infinite;
+		animation: launchBlip 3.6s 1.1s linear infinite;
 	}
 	.hero-launch-label {
 		font-family: var(--font-cond);
@@ -803,7 +956,7 @@ const carFeatures = ["Fixed Setup", "High Downforce", "Open Wheel"];
 	}
 	.hero-launch-date {
 		font-family: var(--font-cond);
-		font-size: clamp(30px, 4vw, 44px);
+		font-size: clamp(20px, 2.4vw, 28px);
 		font-weight: 700;
 		line-height: 1;
 		letter-spacing: 0.06em;
@@ -965,7 +1118,13 @@ const carFeatures = ["Fixed Setup", "High Downforce", "Open Wheel"];
 		margin-bottom: 22px;
 	}
 	.car-desc {
-		margin-bottom: 0;
+		margin-bottom: 28px;
+	}
+	.car-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 14px;
+		align-items: center;
 	}
 	.car-features {
 		display: flex;
@@ -1164,11 +1323,30 @@ const carFeatures = ["Fixed Setup", "High Downforce", "Open Wheel"];
 	.cal-row:hover {
 		background: var(--surface2);
 	}
-	.cal-row--opener {
+	.cal-row--next {
 		border-left-color: var(--red);
+		background: linear-gradient(90deg, rgba(232, 0, 45, 0.12), transparent 65%);
 	}
-	.cal-row--finale {
-		border-left-color: var(--gold);
+	:global(.cal-next-dot) {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background: var(--red);
+		box-shadow: 0 0 10px rgba(232, 0, 45, 0.85);
+		margin-right: 6px;
+		flex-shrink: 0;
+		animation: nextDotPulse 1.8s ease-in-out infinite;
+	}
+	@keyframes nextDotPulse {
+		0%,
+		100% {
+			opacity: 1;
+			transform: scale(1);
+		}
+		50% {
+			opacity: 0.45;
+			transform: scale(0.82);
+		}
 	}
 
 	.cal-break-mid {
@@ -1411,6 +1589,256 @@ const carFeatures = ["Fixed Setup", "High Downforce", "Open Wheel"];
 		border-color: #b8c5ff;
 		color: #ffffff;
 		transform: translateY(-2px) scale(1.02);
+	}
+
+	/* ════════════════ STANDINGS & HALL OF FAME ════════════════ */
+	.standings-section {
+		padding: 130px 0;
+		background: var(--surface);
+		border-top: 1px solid var(--border);
+		position: relative;
+		z-index: 1;
+	}
+	.standings-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: 28px;
+		margin-bottom: 44px;
+		flex-wrap: wrap;
+	}
+	.standings-sub {
+		margin-top: 10px;
+	}
+	.standings-controls {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		flex-wrap: wrap;
+	}
+	.standings-tabs {
+		display: inline-flex;
+		border: 1px solid var(--border-mid);
+		background: var(--bg);
+	}
+	.standings-tab {
+		background: transparent;
+		border: none;
+		color: var(--grey-mid);
+		font-family: var(--font-cond);
+		font-size: 14px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		padding: 12px 22px;
+		cursor: pointer;
+		transition: background 0.2s, color 0.2s;
+	}
+	.standings-tab.is-active {
+		background: var(--red);
+		color: #ffffff;
+	}
+	.standings-full-link {
+		padding: 12px 22px;
+		font-size: 13px;
+	}
+	.standings-panel {
+		display: none;
+	}
+	.standings-panel.is-active {
+		display: block;
+	}
+	.standings-table {
+		border: 1px solid var(--border);
+		background: var(--bg);
+	}
+	.standings-table :global(.standings-row) {
+		display: grid;
+		grid-template-columns: 52px minmax(0, 1.4fr) minmax(0, 1fr) 110px;
+		align-items: center;
+		gap: 16px;
+		padding: 15px 22px;
+		border-bottom: 1px solid var(--border);
+		transition: background 0.2s;
+	}
+	.standings-table :global(.standings-row--team) {
+		grid-template-columns: 52px minmax(0, 1fr) 110px;
+	}
+	.standings-table :global(.standings-row:last-child) {
+		border-bottom: none;
+	}
+	.standings-table :global(.standings-row:hover) {
+		background: rgba(255, 255, 255, 0.03);
+	}
+	.standings-table :global(.standings-pos) {
+		font-family: var(--font-display);
+		font-size: 24px;
+		line-height: 1;
+		color: var(--grey);
+	}
+	.standings-table :global(.standings-row--p1 .standings-pos) {
+		color: #ffd56b;
+	}
+	.standings-table :global(.standings-row--p2 .standings-pos) {
+		color: #d6dce5;
+	}
+	.standings-table :global(.standings-row--p3 .standings-pos) {
+		color: #d99b66;
+	}
+	.standings-table :global(.standings-row--p1) {
+		background: linear-gradient(90deg, rgba(196, 152, 38, 0.09), transparent 55%);
+	}
+	.standings-table :global(.standings-name) {
+		font-family: var(--font-cond);
+		font-size: 20px;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		color: var(--white);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.standings-table :global(.standings-team) {
+		font-family: var(--font-cond);
+		font-size: 16px;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--grey-mid);
+		text-align: left;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.standings-table :global(.standings-pts) {
+		font-family: var(--font-display);
+		font-size: 24px;
+		line-height: 1;
+		color: var(--white);
+		text-align: right;
+	}
+	.standings-table :global(.standings-pts small) {
+		font-family: var(--font-cond);
+		font-size: 12px;
+		letter-spacing: 0.14em;
+		color: var(--red);
+		margin-left: 3px;
+	}
+
+	/* ════════════════ HALL OF FAME ════════════════ */
+	.hof-section {
+		padding: 130px 0;
+		background: var(--bg);
+		border-top: 1px solid var(--border);
+		position: relative;
+		z-index: 1;
+	}
+	.hof-head {
+		margin-bottom: 52px;
+	}
+	.hof-sub {
+		margin-top: 12px;
+	}
+	.hof-grid {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 24px;
+	}
+	.hof-card {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		padding: 32px;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-top: 3px solid var(--gold);
+		transition: transform 0.25s, border-color 0.25s, background 0.25s;
+	}
+	.hof-card:hover {
+		transform: translateY(-4px);
+		border-color: var(--gold);
+		background: var(--surface2);
+	}
+	.hof-card-top {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 12px;
+		flex-wrap: wrap;
+	}
+	.hof-season {
+		font-family: var(--font-cond);
+		font-size: 15px;
+		font-weight: 700;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		color: var(--gold);
+	}
+	.hof-car {
+		font-family: var(--font-cond);
+		font-size: 16px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--white);
+		background: rgba(255, 255, 255, 0.06);
+		border: 1px solid var(--border-mid);
+		padding: 5px 12px;
+	}
+	.hof-driver {
+		font-family: var(--font-display);
+		font-size: clamp(34px, 3.2vw, 44px);
+		line-height: 1.05;
+		color: var(--white);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		margin-top: 4px;
+	}
+	.hof-team {
+		font-family: var(--font-cond);
+		font-size: 17px;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--grey-light);
+	}
+	.hof-summary {
+		font-size: 19px;
+		line-height: 1.6;
+		color: var(--grey-mid);
+		margin-top: 6px;
+		flex: 1;
+	}
+	.hof-link {
+		font-family: var(--font-cond);
+		font-size: 17px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--gold);
+		margin-top: 10px;
+	}
+
+	@media (max-width: 900px) {
+		.hof-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+	@media (max-width: 600px) {
+		.standings-section,
+		.hof-section {
+			padding: 80px 0;
+		}
+		.standings-table :global(.standings-row) {
+			grid-template-columns: 38px 1fr auto;
+			padding: 13px 16px;
+		}
+		.standings-table :global(.standings-team) {
+			display: none;
+		}
+		.hof-card {
+			padding: 24px;
+		}
 	}
 
 	/* ════════════════ FOOTER ════════════════ */
@@ -1754,7 +2182,7 @@ const carFeatures = ["Fixed Setup", "High Downforce", "Open Wheel"];
 			font-size: 12px;
 		}
 		.hero-launch-date {
-			font-size: 26px;
+			font-size: 18px;
 		}
 		.hero-actions {
 			margin-top: 28px;
@@ -1961,4 +2389,140 @@ const carFeatures = ["Fixed Setup", "High Downforce", "Open Wheel"];
 	if (statsStrip && counters.length > 0) {
 		statsObserver.observe(statsStrip);
 	}
+
+	// Convert UTC session times to visitor's local time
+	document.querySelectorAll<HTMLElement>(".js-local-time").forEach((el) => {
+		const h = Number(el.dataset.utcHour);
+		const m = Number(el.dataset.utcMin);
+		if (Number.isNaN(h) || Number.isNaN(m)) return;
+		const d = new Date();
+		d.setUTCHours(h, m, 0, 0);
+		const localStr = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+		const utcStr = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} UTC`;
+		el.textContent = `${utcStr} (${localStr} local)`;
+	});
+
+	// Highlight next upcoming round in Calendar & Hero
+	const calRows = Array.from(document.querySelectorAll<HTMLElement>(".cal-row[data-iso]"));
+	const todayIso = new Date().toISOString().slice(0, 10);
+	const nextRow = calRows.find((row) => (row.dataset.iso ?? "") >= todayIso);
+	if (nextRow) {
+		nextRow.classList.add("cal-row--next");
+		if (!nextRow.querySelector(".cal-next-dot")) {
+			const dot = document.createElement("span");
+			dot.className = "cal-next-dot";
+			dot.title = "Next Round";
+			dot.setAttribute("aria-label", "Next Round");
+			nextRow.appendChild(dot);
+		}
+		const heroStatus = document.getElementById("heroSeasonStatus");
+		const labelEl = heroStatus?.querySelector(".hero-launch-label");
+		const dateEl = heroStatus?.querySelector(".hero-launch-date");
+		if (labelEl && dateEl) {
+			labelEl.textContent = `Next Up · Round ${nextRow.dataset.round}`;
+			dateEl.textContent = `${nextRow.dataset.name} · ${nextRow.dataset.date}`;
+		}
+	}
+
+	// Standings Drivers / Teams tab toggle + live ACSM refresh
+	const tabButtons = document.querySelectorAll<HTMLButtonElement>(".standings-tab");
+	const panels = document.querySelectorAll<HTMLElement>(".standings-panel");
+	tabButtons.forEach((btn) => {
+		btn.addEventListener("click", () => {
+			const target = btn.dataset.tab;
+			tabButtons.forEach((b) => {
+				const active = b.dataset.tab === target;
+				b.classList.toggle("is-active", active);
+				b.setAttribute("aria-selected", String(active));
+			});
+			panels.forEach((p) => {
+				p.classList.toggle("is-active", p.dataset.panel === target);
+			});
+		});
+	});
+
+	(async function refreshLiveStandings() {
+		const section = document.querySelector<HTMLElement>("#standings");
+		const champId = section?.dataset.champId;
+		if (!champId) return;
+		try {
+			const res = await fetch(`https://ac.rebornracing.com/championship/${champId}`, {
+				signal: AbortSignal.timeout(6000),
+			});
+			if (!res.ok) return;
+			const html = await res.text();
+			const doc = new DOMParser().parseFromString(html, "text/html");
+			const tables = doc.querySelectorAll("table");
+
+			const esc = (s: string) =>
+				s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+			// Table 0: Driver Standings
+			const driversTable = document.getElementById("liveDriversTable");
+			if (tables[0] && driversTable) {
+				const rows = Array.from(tables[0].querySelectorAll("tbody tr")).slice(0, 10);
+				const hasTeam = /team/i.test(tables[0].querySelector("thead")?.textContent ?? "");
+				const parsed = rows
+					.map((tr) => {
+						const cells = Array.from(tr.querySelectorAll("td")).map((td) =>
+							(td.textContent ?? "").trim()
+						);
+						const pos = parseInt(cells[0] ?? "", 10);
+						if (Number.isNaN(pos)) return null;
+						return {
+							pos,
+							driver: cells[1] ?? "",
+							team: hasTeam && cells.length >= 4 ? cells[2] : "",
+							points: cells[cells.length - 1] ?? "0",
+						};
+					})
+					.filter((x): x is { pos: number; driver: string; team: string; points: string } => x !== null);
+
+				if (parsed.length > 0) {
+					driversTable.innerHTML = parsed
+						.map(
+							(d) =>
+								`<div class="standings-row ${d.pos <= 3 ? `standings-row--p${d.pos}` : ""}">` +
+								`<span class="standings-pos">${String(d.pos).padStart(2, "0")}</span>` +
+								`<span class="standings-name">${esc(d.driver)}</span>` +
+								`<span class="standings-team">${esc(d.team || "Independent")}</span>` +
+								`<span class="standings-pts">${esc(d.points)} <small>PTS</small></span>` +
+								`</div>`
+						)
+						.join("");
+				}
+			}
+
+			// Table 1: Team Standings
+			const teamsTable = document.getElementById("liveTeamsTable");
+			if (tables[1] && teamsTable && /team/i.test(tables[1].querySelector("thead")?.textContent ?? "")) {
+				const rows = Array.from(tables[1].querySelectorAll("tbody tr")).slice(0, 8);
+				const parsed = rows
+					.map((tr) => {
+						const cells = Array.from(tr.querySelectorAll("td")).map((td) =>
+							(td.textContent ?? "").trim()
+						);
+						const pos = parseInt(cells[0] ?? "", 10);
+						if (Number.isNaN(pos) || cells.length < 3) return null;
+						return { pos, team: cells[1] ?? "", points: cells[2] ?? "0" };
+					})
+					.filter((x): x is { pos: number; team: string; points: string } => x !== null);
+
+				if (parsed.length > 0) {
+					teamsTable.innerHTML = parsed
+						.map(
+							(t) =>
+								`<div class="standings-row standings-row--team ${t.pos <= 3 ? `standings-row--p${t.pos}` : ""}">` +
+								`<span class="standings-pos">${String(t.pos).padStart(2, "0")}</span>` +
+								`<span class="standings-name">${esc(t.team)}</span>` +
+								`<span class="standings-pts">${esc(t.points)} <small>PTS</small></span>` +
+								`</div>`
+						)
+						.join("");
+				}
+			}
+		} catch {
+			// Keep build-time snapshot if live refresh fails
+		}
+	})();
 </script>

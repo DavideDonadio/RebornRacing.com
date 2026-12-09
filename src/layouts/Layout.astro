@@ -5,12 +5,15 @@ interface Props {
 }
 
 import logoImage from "../assets/imgs/logo.png";
+import carImage from "../assets/imgs/formula_rss_4.jpeg";
 
 const {
 	title = 'Reborn Racing | Precision Sim Racing League',
 	description =
-		'Reborn Racing — Season 5 launches September 14th. 24 drivers, 10 circuits. The most competitive season yet.'
+		'Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. 24 drivers, 10 circuits, fixed setup Formula RSS 4.'
 } = Astro.props;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://rebornracing.com').href;
+const ogImageUrl = new URL(carImage.src, Astro.site ?? 'https://rebornracing.com').href;
 ---
 
 <!doctype html>
@@ -20,9 +23,23 @@ const {
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<link rel="icon" type="image/png" href={logoImage.src} />
 		<link rel="apple-touch-icon" href={logoImage.src} />
+		<link rel="canonical" href={canonicalUrl} />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<title>{title}</title>
+
+		<!-- OpenGraph / Discord / Reddit Embed -->
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Reborn Racing" />
+		<meta property="og:url" content={canonicalUrl} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content={ogImageUrl} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={ogImageUrl} />
+		<meta name="theme-color" content="#e8002d" />
 
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
