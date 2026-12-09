@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import ServerStatus from "../components/ServerStatus.astro";
 import carImage from "../assets/imgs/formula_rss_4.jpeg";
+import heroImage from "../assets/imgs/hero-bg.png";
 import { fetchAcsmOverview } from "../lib/acsm";
 
 const acsm = await fetchAcsmOverview();
@@ -129,7 +130,7 @@ const hallOfFameSeasons = [acsm.currentSeason, ...acsm.pastSeasons];
 
 // Season-aware hero status
 const nextRound = {
-	label: "Season 5 Complete",
+	label: "Off-Season",
 	value: "Season 6 Coming Soon",
 };
 
@@ -228,6 +229,8 @@ const carFeatures = [
 	<!-- ══════════════════════════ HERO ══════════════════════════ -->
 	<section class="hero">
 		<div class="hero-bg" aria-hidden="true">
+			<img src={heroImage.src} alt="" class="hero-bg-img" decoding="async" />
+			<div class="hero-bg-scrim"></div>
 			<div class="hero-glow"></div>
 			<div class="hero-stripe"></div>
 			<!-- Speed lines -->
@@ -236,7 +239,7 @@ const carFeatures = [
 
 		<div class="hero-content wrap">
 			<p class="hero-eyebrow label">
-				Assetto Corsa · Sim Racing League · Season 5
+				Assetto Corsa · Sim Racing League
 			</p>
 
 			<h1 class="hero-title">
@@ -326,7 +329,7 @@ const carFeatures = [
 	<section class="car-section" id="car">
 		<div class="wrap car-inner">
 			<div class="car-info reveal">
-				<p class="label car-tag">Official Car · Season 5</p>
+				<p class="label car-tag">Official Car</p>
 				<h2 class="car-name">Formula RSS 4</h2>
 				<p class="car-desc section-desc">
 					Lightweight, nimble, and highly responsive. The Formula RSS 4 delivers pure, wheel-to-wheel open-wheel competition with razor-sharp handling and accessible limits for close racing across every circuit.
@@ -398,7 +401,7 @@ const carFeatures = [
 	<section class="calendar-section" id="calendar">
 		<div class="wrap">
 			<div class="calendar-head reveal">
-				<p class="label">Season 5 · 2026</p>
+				<p class="label">2026 Championship</p>
 				<h2 class="section-title">Calendar</h2>
 				<p class="calendar-sub section-desc">
 					Mondays - 8 rounds - September through December
@@ -577,7 +580,7 @@ const carFeatures = [
 		<div class="join-bg" aria-hidden="true"></div>
 		<div class="wrap join-inner">
 			<div class="reveal">
-				<p class="label">Season 5 · Open Registration</p>
+				<p class="label">Open Registration</p>
 				<h2 class="join-title">
 					<span class="join-title-line">Bring your pace</span>
 					<span class="join-title-line">Earn your place.</span>
@@ -600,7 +603,7 @@ const carFeatures = [
 			<div class="footer-brand">
 				Reborn <span>Racing</span>
 			</div>
-			<p class="footer-meta">Season 5 · 2026 · Assetto Corsa League</p>
+			<p class="footer-meta">2026 · Assetto Corsa League</p>
 		</div>
 	</footer>
 </Layout>
@@ -710,11 +713,13 @@ const carFeatures = [
 	}
 	.nav-brand-name {
 		font-family: var(--font-display);
-		font-size: 32px;
-		line-height: 1;
+		font-size: 38px;
+		line-height: 0.85;
+		padding-top: 3px;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		display: inline-flex;
+		align-items: center;
 		gap: 10px;
 	}
 	.nav-brand-reborn {
@@ -727,18 +732,20 @@ const carFeatures = [
 	.nav-links {
 		display: flex;
 		align-items: center;
-		gap: 28px;
+		gap: 26px;
 	}
 	.nav-links a {
 		font-family: var(--font-cond);
-		font-size: 19px;
-		letter-spacing: 0.18em;
+		font-size: 22px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
 		text-transform: uppercase;
-		color: #d8d8e8;
+		color: #ffffff;
 		transition: color 0.2s;
 	}
-	.nav-links a:hover {
-		color: #ffffff;
+	.nav-links a:hover,
+	.nav-links a.is-active {
+		color: var(--red);
 	}
 	.nav-utils {
 		display: flex;
@@ -749,8 +756,8 @@ const carFeatures = [
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: 38px;
-		height: 38px;
+		width: 40px;
+		height: 40px;
 		border-radius: 6px;
 		background: rgba(255, 255, 255, 0.05);
 		border: 1px solid rgba(255, 255, 255, 0.12);
@@ -828,6 +835,23 @@ const carFeatures = [
 		inset: 0;
 		z-index: 0;
 	}
+	.hero-bg-img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 62% 25%;
+		opacity: 0.68;
+		filter: saturate(0.95) contrast(1.08);
+	}
+	.hero-bg-scrim {
+		position: absolute;
+		inset: 0;
+		background:
+			linear-gradient(90deg, rgba(8, 8, 9, 0.9) 0%, rgba(8, 8, 9, 0.68) 38%, rgba(8, 8, 9, 0.22) 75%, rgba(8, 8, 9, 0.35) 100%),
+			linear-gradient(180deg, rgba(8, 8, 9, 0.55) 0%, rgba(8, 8, 9, 0.15) 35%, rgba(8, 8, 9, 0.25) 68%, rgba(8, 8, 9, 0.96) 100%);
+	}
 	.hero-glow {
 		position: absolute;
 		inset: 0;
@@ -841,8 +865,7 @@ const carFeatures = [
 				ellipse 40% 60% at 5% 85%,
 				rgba(232, 0, 45, 0.07) 0%,
 				transparent 60%
-			),
-			linear-gradient(160deg, #0d0d10 0%, #080809 100%);
+			);
 	}
 	.hero-stripe {
 		position: absolute;
@@ -2408,7 +2431,7 @@ const carFeatures = [
 		if (Number.isNaN(h) || Number.isNaN(m)) return;
 		const localDate = romeTimeToDate(h, m);
 		const localStr = localDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-		el.textContent = `${localStr} local`;
+		el.textContent = localStr;
 	});
 
 	// Highlight next upcoming round in Calendar & Hero
@@ -2431,6 +2454,46 @@ const carFeatures = [
 			labelEl.textContent = `Next Up · Round ${nextRow.dataset.round}`;
 			dateEl.textContent = `${nextRow.dataset.name} · ${nextRow.dataset.date}`;
 		}
+	}
+
+	// Highlight active navbar link for the section currently in view
+	const sectionNavLinks = Array.from(
+		document.querySelectorAll<HTMLAnchorElement>('.nav-links a[href^="#"]')
+	);
+	const trackedSections = sectionNavLinks
+		.map((link) => {
+			const id = link.getAttribute("href")?.slice(1);
+			const el = id ? document.getElementById(id) : null;
+			return el ? { link, el } : null;
+		})
+		.filter((item): item is { link: HTMLAnchorElement; el: HTMLElement } => item !== null);
+
+	if (trackedSections.length > 0) {
+		const clearActiveNav = () =>
+			sectionNavLinks.forEach((l) => l.classList.remove("is-active"));
+
+		const navObserver = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) {
+						clearActiveNav();
+						const match = trackedSections.find((s) => s.el === entry.target);
+						match?.link.classList.add("is-active");
+					}
+				}
+			},
+			{ rootMargin: "-35% 0px -55% 0px", threshold: 0 }
+		);
+
+		trackedSections.forEach(({ el }) => navObserver.observe(el));
+
+		window.addEventListener(
+			"scroll",
+			() => {
+				if (window.scrollY < 200) clearActiveNav();
+			},
+			{ passive: true }
+		);
 	}
 
 	// Standings Drivers / Teams tab toggle + live ACSM refresh
