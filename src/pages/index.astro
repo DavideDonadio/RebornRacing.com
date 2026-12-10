@@ -32,16 +32,16 @@ const description =
 
 const stats = [
 	{ value: "80+", label: "Races Hosted" },
-	{ value: "80+", label: "Registered Drivers" },
+	{ value: "80+", label: "Drivers" },
 	{ value: "30+", label: "Podium Finishers" },
 	{ value: "40+", label: "Reports Closed" },
-	{ value: "5", label: "Seasons Completed" },
+	{ value: "5", label: "Seasons" },
 ];
 
 const aboutFacts = [
 	{ label: "Founded", value: "May 2025" },
 	{ label: "Platform", value: "PC" },
-	{ label: "Entry", value: "Open To Everyone" },
+	{ label: "Game", value: "Assetto Corsa" },
 ];
 
 const getFlagUrl = (countryCode: string) =>
@@ -196,7 +196,6 @@ const carFeatures = [
 	"High Downforce",
 	"Open Wheel",
 	"Push-to-Pass +0.20 bar",
-	"S / M / H Tyres",
 ];
 ---
 
@@ -311,21 +310,20 @@ const carFeatures = [
 			<span>Scroll</span>
 			<div class="scroll-line"></div>
 		</div>
-	</section>
 
-	<!-- ══════════════════════════ STATS STRIP ══════════════════════════ -->
-	<div class="stats-strip">
-		{
-			stats.map((s) => (
-				<div class="stat-item">
-					<div class="stat-value js-counter" data-target={s.value}>
-						{s.value}
+		<div class="stats-strip">
+			{
+				stats.map((s) => (
+					<div class="stat-item">
+						<div class="stat-value js-counter" data-target={s.value}>
+							{s.value}
+						</div>
+						<div class="stat-label">{s.label}</div>
 					</div>
-					<div class="stat-label">{s.label}</div>
-				</div>
-			))
-		}
-	</div>
+				))
+			}
+		</div>
+	</section>
 
 	<!-- ══════════════════════════ ABOUT ══════════════════════════ -->
 	<section class="about" id="about">
@@ -447,19 +445,18 @@ const carFeatures = [
 				</p>
 			</div>
 
-			<div class="cal-table reveal">
-				<div class="cal-column">
-					{
-						calendarLeft.map((r) => (
-							<div
-								class="cal-row"
-								data-iso={r.isoDate}
-								data-round={r.round}
-								data-name={r.name}
-								data-date={r.date}
-							>
-								<div class="cal-round">{r.round}</div>
-								<div class="cal-date">{r.date}</div>
+			<div class="cal-grid reveal">
+				{
+					calendar.map((r) => (
+						<div
+							class="cal-row cal-card"
+							data-iso={r.isoDate}
+							data-round={r.round}
+							data-name={r.name}
+							data-date={r.date}
+						>
+							<div class="cal-card-top">
+								<span class="cal-round">{r.round}</span>
 								<div class="cal-flag">
 									<img
 										class="cal-flag-img"
@@ -473,48 +470,17 @@ const carFeatures = [
 										{r.countryCode}
 									</span>
 								</div>
-								<div class="cal-circuit">
-									<span class="cal-name">{r.name}</span>
-									<span class="cal-country">{r.country}</span>
-								</div>
 							</div>
-						))
-					}
-				</div>
-
-				<div class="cal-column">
-					{
-						calendarRight.map((r) => (
-							<div
-								class="cal-row"
-								data-iso={r.isoDate}
-								data-round={r.round}
-								data-name={r.name}
-								data-date={r.date}
-							>
-								<div class="cal-round">{r.round}</div>
-								<div class="cal-date">{r.date}</div>
-								<div class="cal-flag">
-									<img
-										class="cal-flag-img"
-										src={getFlagUrl(r.countryCode)}
-										alt={`${r.country} flag`}
-										loading="lazy"
-										decoding="async"
-										onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
-									/>
-									<span class="cal-flag-fallback">
-										{r.countryCode}
-									</span>
-								</div>
-								<div class="cal-circuit">
-									<span class="cal-name">{r.name}</span>
-									<span class="cal-country">{r.country}</span>
-								</div>
+							<div class="cal-circuit">
+								<span class="cal-name">{r.name}</span>
+								<span class="cal-country">{r.country}</span>
 							</div>
-						))
-					}
-				</div>
+							<div class="cal-card-foot">
+								<span class="cal-date">{r.date}</span>
+							</div>
+						</div>
+					))
+				}
 			</div>
 		</div>
 	</section>
@@ -959,8 +925,8 @@ const carFeatures = [
 		min-height: 100svh;
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
-		padding-top: 76px; /* nav height */
+		justify-content: space-between;
+		padding-top: 84px; /* nav height */
 		padding-bottom: 0;
 		overflow: hidden;
 	}
@@ -1028,10 +994,13 @@ const carFeatures = [
 	}
 
 	.hero-content {
-		padding-bottom: 0;
+		margin-top: auto;
+		margin-bottom: auto;
+		padding-top: 24px;
+		padding-bottom: 20px;
 	}
 	.hero-eyebrow {
-		margin-bottom: 28px;
+		margin-bottom: 18px;
 		opacity: 0;
 		animation: fadeUp 0.7s 0.2s ease forwards;
 	}
@@ -1044,17 +1013,17 @@ const carFeatures = [
 	}
 	.hero-title-reborn {
 		display: block;
-		font-size: clamp(108px, 17vw, 240px);
+		font-size: clamp(96px, 14.5vw, 200px);
 		color: #ffffff;
 	}
 	.hero-title-racing {
 		display: block;
-		font-size: clamp(108px, 17vw, 240px);
+		font-size: clamp(96px, 14.5vw, 200px);
 		-webkit-text-stroke: 2.5px var(--red);
 		color: transparent;
 	}
 	.hero-highlight {
-		margin-top: 36px;
+		margin-top: 24px;
 		display: grid;
 		gap: 14px;
 		max-width: 760px;
@@ -1117,7 +1086,7 @@ const carFeatures = [
 	}
 
 	.hero-actions {
-		margin-top: 44px;
+		margin-top: 28px;
 		display: flex;
 		align-items: center;
 		gap: 16px;
@@ -1128,7 +1097,7 @@ const carFeatures = [
 
 	.scroll-cue {
 		position: absolute;
-		bottom: 56px;
+		bottom: 165px;
 		right: 56px;
 		display: flex;
 		flex-direction: column;
@@ -1156,16 +1125,19 @@ const carFeatures = [
 	/* ════════════════ STATS STRIP ════════════════ */
 	.stats-strip {
 		position: relative;
-		z-index: 1;
+		z-index: 2;
+		width: 100%;
 		display: grid;
 		/* 5 equal columns on desktop */
 		grid-template-columns: repeat(5, 1fr);
 		max-width: 1160px;
-		margin: 0 auto;
+		margin: 0 auto 24px;
+		padding: 0 40px;
 		gap: 48px;
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
 	}
 	.stat-item {
-		padding: 34px 0;
+		padding: 18px 0 18px;
 		position: relative;
 		text-align: center;
 	}
@@ -1271,10 +1243,13 @@ const carFeatures = [
 	.hof-section::before {
 		background: linear-gradient(90deg, transparent, rgba(196, 152, 38, 0.38), transparent);
 	}
+	.car-section .wrap {
+		max-width: 1320px;
+	}
 	.car-inner {
 		display: grid;
-		grid-template-columns: 1fr 1.1fr;
-		gap: 80px;
+		grid-template-columns: 0.82fr 1.38fr;
+		gap: 56px;
 		align-items: center;
 	}
 	.car-tag {
@@ -1311,9 +1286,9 @@ const carFeatures = [
 	.car-chip {
 		display: inline-flex;
 		align-items: center;
-		padding: 9px 14px;
+		padding: 10px 16px;
 		font-family: var(--font-cond);
-		font-size: 13px;
+		font-size: 15px;
 		font-weight: 700;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -1456,47 +1431,39 @@ const carFeatures = [
 		background: var(--bg);
 	}
 	.calendar-section .wrap {
-		max-width: min(1580px, 97vw);
+		max-width: 1160px;
 	}
 	.calendar-head {
-		margin-bottom: 30px;
+		margin-bottom: 44px;
 	}
 	.calendar-sub {
-		margin-top: 18px;
+		margin-top: 14px;
 	}
 
-	.cal-table {
+	.cal-grid {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		gap: 24px;
-		align-items: start;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 18px;
 	}
-
-	.cal-column {
+	.cal-card {
+		background: var(--surface);
 		border: 1px solid var(--border);
-		background: var(--border);
+		border-top: 3px solid rgba(255, 255, 255, 0.16);
+		padding: 24px 22px;
 		display: flex;
 		flex-direction: column;
-		gap: 1px;
+		justify-content: space-between;
+		gap: 20px;
+		transition: background 0.25s, border-color 0.25s, transform 0.25s;
 	}
-	.cal-row {
-		background: var(--surface);
-		display: grid;
-		grid-template-columns: 52px 124px 52px 1fr auto;
-		gap: 0 14px;
-		align-items: center;
-		padding: 11px 18px;
-		border-left: 3px solid transparent;
-		transition:
-			background 0.2s,
-			border-color 0.2s;
-	}
-	.cal-row:hover {
+	.cal-card:hover {
 		background: var(--surface2);
+		border-color: rgba(255, 255, 255, 0.22);
+		transform: translateY(-3px);
 	}
-	.cal-row--next {
-		border-left-color: var(--red);
-		background: linear-gradient(90deg, rgba(232, 0, 45, 0.12), transparent 65%);
+	.cal-card.cal-row--next {
+		border-top: 3px solid var(--red);
+		background: linear-gradient(180deg, rgba(232, 0, 45, 0.12), var(--surface) 60%);
 	}
 	:global(.cal-next-dot) {
 		width: 10px;
@@ -1504,128 +1471,89 @@ const carFeatures = [
 		border-radius: 50%;
 		background: var(--red);
 		box-shadow: 0 0 10px rgba(232, 0, 45, 0.85);
-		margin-right: 6px;
 		flex-shrink: 0;
 		animation: nextDotPulse 1.8s ease-in-out infinite;
 	}
 	@keyframes nextDotPulse {
-		0%,
-		100% {
-			opacity: 1;
-			transform: scale(1);
-		}
-		50% {
-			opacity: 0.45;
-			transform: scale(0.82);
-		}
+		0%, 100% { opacity: 1; transform: scale(1); }
+		50% { opacity: 0.45; transform: scale(0.82); }
 	}
-
-	.cal-break-mid {
-		padding: 0 8px;
+	.cal-card-top {
 		display: flex;
-		flex-direction: column;
+		justify-content: space-between;
 		align-items: center;
-		justify-content: center;
-		gap: 10px;
-		align-self: stretch;
 	}
-	.cal-break-line {
-		width: 1px;
-		flex: 1;
-		min-height: 80px;
-		background: linear-gradient(
-			to bottom,
-			rgba(255, 211, 77, 0),
-			rgba(255, 211, 77, 0.8),
-			rgba(255, 211, 77, 0)
-		);
-	}
-	.cal-break-pill {
-		padding: 14px 16px;
-		border: 1px solid rgba(255, 211, 77, 0.45);
-		background: linear-gradient(
-			180deg,
-			rgba(255, 211, 77, 0.08),
-			rgba(255, 211, 77, 0.02)
-		);
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 2px;
-		min-width: 170px;
-	}
-	.cal-break-icon {
-		font-size: 24px;
-		line-height: 1;
-	}
-	.cal-break-title {
-		font-family: var(--font-cond);
-		font-size: 22px;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: #ffd34d;
-		text-shadow: 0 0 10px rgba(255, 211, 77, 0.28);
-		line-height: 1.05;
-	}
-	.cal-break-date {
-		font-family: var(--font-cond);
-		font-size: 15px;
-		font-weight: 600;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: #f8e7b0;
-	}
-
 	.cal-round {
 		font-family: var(--font-display);
-		font-size: 24px;
-		color: var(--grey-mid);
+		font-size: 36px;
+		line-height: 1;
+		color: var(--grey);
 	}
-	.cal-date {
-		font-family: var(--font-cond);
-		font-size: 19px;
-		font-weight: 700;
-		color: #c4c4d4;
-		letter-spacing: 0.04em;
+	.cal-card.cal-row--next .cal-round {
+		color: var(--red);
 	}
 	.cal-flag {
 		display: flex;
 		align-items: center;
-		justify-content: center;
-		width: 56px;
-		justify-self: center;
-		transform: translateX(-6px);
+		justify-content: flex-end;
 	}
 	.cal-flag-img {
-		width: 46px;
-		height: 34px;
+		width: 42px;
+		height: 30px;
 		object-fit: cover;
 		border-radius: 2px;
-		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
 	}
 	.cal-flag-fallback {
 		display: none;
 		font-family: var(--font-cond);
 		font-size: 14px;
 		font-weight: 700;
-		letter-spacing: 0.08em;
 		color: var(--grey-mid);
+	}
+	.cal-circuit {
+		flex: 1;
 	}
 	.cal-name {
 		display: block;
 		font-family: var(--font-cond);
-		font-size: 20px;
-		font-weight: 600;
+		font-size: 24px;
+		font-weight: 700;
+		line-height: 1.15;
 		color: #ffffff;
 		letter-spacing: 0.02em;
 	}
 	.cal-country {
 		display: block;
-		font-size: 15px;
+		font-size: 16px;
 		color: var(--grey-mid);
-		letter-spacing: 0.06em;
-		margin-top: 3px;
+		letter-spacing: 0.04em;
+		margin-top: 6px;
+	}
+	.cal-card-foot {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding-top: 14px;
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
+	}
+	.cal-date {
+		font-family: var(--font-cond);
+		font-size: 19px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--grey-light);
+	}
+	@media (max-width: 1024px) {
+		.cal-grid {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+	@media (max-width: 600px) {
+		.cal-grid {
+			grid-template-columns: 1fr;
+		}
 	}
 
 	.badge {
@@ -2594,7 +2522,7 @@ const carFeatures = [
 			dot.className = "cal-next-dot";
 			dot.title = "Next Round";
 			dot.setAttribute("aria-label", "Next Round");
-			nextRow.appendChild(dot);
+			(nextRow.querySelector(".cal-card-foot") ?? nextRow).appendChild(dot);
 		}
 		const heroStatus = document.getElementById("heroSeasonStatus");
 		const labelEl = heroStatus?.querySelector(".hero-launch-label");
@@ -2632,44 +2560,35 @@ const carFeatures = [
 		});
 	}
 
-	// Highlight active navbar link for the section currently in view
+	// Highlight active navbar link for the section currently at viewport probe
 	const sectionNavLinks = Array.from(
 		document.querySelectorAll<HTMLAnchorElement>('.nav-links a[href^="#"]')
 	);
-	const trackedSections = sectionNavLinks
-		.map((link) => {
+	const navSections = [
+		{ el: document.querySelector<HTMLElement>(".hero"), link: null },
+		...sectionNavLinks.map((link) => {
 			const id = link.getAttribute("href")?.slice(1);
-			const el = id ? document.getElementById(id) : null;
-			return el ? { link, el } : null;
-		})
-		.filter((item): item is { link: HTMLAnchorElement; el: HTMLElement } => item !== null);
+			return { el: id ? document.getElementById(id) : null, link };
+		}),
+		{ el: document.getElementById("join"), link: null },
+		{ el: document.querySelector<HTMLElement>(".footer"), link: null },
+	].filter((item): item is { el: HTMLElement; link: HTMLAnchorElement | null } => item.el !== null);
 
-	if (trackedSections.length > 0) {
-		const clearActiveNav = () =>
-			sectionNavLinks.forEach((l) => l.classList.remove("is-active"));
-
-		const navObserver = new IntersectionObserver(
-			(entries) => {
-				for (const entry of entries) {
-					if (entry.isIntersecting) {
-						clearActiveNav();
-						const match = trackedSections.find((s) => s.el === entry.target);
-						match?.link.classList.add("is-active");
-					}
+	if (navSections.length > 0) {
+		const updateActiveNav = () => {
+			const probe = window.innerHeight * 0.42;
+			let activeLink: HTMLAnchorElement | null = null;
+			for (const { el, link } of navSections) {
+				const r = el.getBoundingClientRect();
+				if (r.top <= probe && r.bottom >= probe) {
+					activeLink = link;
 				}
-			},
-			{ rootMargin: "-35% 0px -55% 0px", threshold: 0 }
-		);
-
-		trackedSections.forEach(({ el }) => navObserver.observe(el));
-
-		window.addEventListener(
-			"scroll",
-			() => {
-				if (window.scrollY < 200) clearActiveNav();
-			},
-			{ passive: true }
-		);
+			}
+			sectionNavLinks.forEach((l) => l.classList.toggle("is-active", l === activeLink));
+		};
+		updateActiveNav();
+		window.addEventListener("scroll", updateActiveNav, { passive: true });
+		window.addEventListener("resize", updateActiveNav, { passive: true });
 	}
 
 	// Standings Drivers / Teams tab toggle + live ACSM refresh
