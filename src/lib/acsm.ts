@@ -15,12 +15,15 @@ export interface SeasonSummary {
 	id: string;
 	name: string;
 	shortName: string;
+	progress: number;
+	isCompleted: boolean;
 	drivers: DriverStanding[];
 	teams: TeamStanding[];
 }
 
 export interface AcsmOverview {
 	currentSeason: SeasonSummary;
+	completedSeasons: SeasonSummary[];
 	pastSeasons: SeasonSummary[];
 	fetchedAt: string;
 }
@@ -108,7 +111,11 @@ export function parseChampionshipHtml(
 	const seasonMatch = name.match(/Season\s+\d+/i);
 	const shortName = seasonMatch ? seasonMatch[0] : name;
 
-	return { id, name, shortName, drivers, teams };
+	const progMatch = html.match(/class="progress-bar[^"]*"[^>]*>\s*(\d+)%/i);
+	const progress = progMatch ? parseInt(progMatch[1], 10) : 0;
+	const isCompleted = progress >= 100;
+
+	return { id, name, shortName, progress, isCompleted, drivers, teams };
 }
 
 const FALLBACK_DATA: AcsmOverview = {
@@ -116,6 +123,8 @@ const FALLBACK_DATA: AcsmOverview = {
 		id: "8297719f-d293-4a94-968c-638cae5cd66d",
 		name: "Reborn Racing - Season 5",
 		shortName: "Season 5",
+		progress: 100,
+		isCompleted: true,
 		drivers: [
 			{ pos: 1, driver: "Clovis", team: "", points: "215.5" },
 			{ pos: 2, driver: "Roberto Radocchia", team: "Stalla Allnacc", points: "194" },
@@ -125,6 +134,7 @@ const FALLBACK_DATA: AcsmOverview = {
 		],
 		teams: [],
 	},
+	completedSeasons: [],
 	pastSeasons: [],
 	fetchedAt: "2026-12-09T00:00:00Z",
 };
@@ -177,9 +187,13 @@ export async function fetchAcsmOverview(): Promise<AcsmOverview> {
 		};
 		valid.sort((a, b) => seasonNum(b) - seasonNum(a));
 
+		const completedSeasons = valid.filter((s) => s.isCompleted);
+		const currentSeason = valid.find((s) => s.progress > 0) ?? valid[0];
+
 		return {
-			currentSeason: valid[0],
-			pastSeasons: valid.slice(1),
+			currentSeason,
+			completedSeasons,
+			pastSeasons: completedSeasons.filter((s) => s.id !== currentSeason.id),
 			fetchedAt: new Date().toISOString(),
 		};
 	} catch {

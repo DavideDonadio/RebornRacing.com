@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import ServerStatus from "../components/ServerStatus.astro";
-import carImage from "../assets/imgs/formula_rss_4.jpeg";
+import carImage from "../assets/imgs/formula_rss_supreme_25.jpg";
 import heroImage from "../assets/imgs/hero-bg.png";
 import champion1 from "../assets/imgs/champions/champion-1.jpg";
 import champion3 from "../assets/imgs/champions/champion-3.jpg";
@@ -28,7 +28,7 @@ const currentChampUrl = `https://ac.rebornracing.com/championship/${acsm.current
 
 const title = "Reborn Racing";
 const description =
-	"Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. 24 drivers, 10 circuits, fixed setup Formula RSS 4.";
+	"Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. Season 6 launches January 11th in the Formula RSS Supreme 25.";
 
 const stats = [
 	{ value: "80+", label: "Races Hosted" },
@@ -50,66 +50,74 @@ const getFlagUrl = (countryCode: string) =>
 const calendar = [
 	{
 		round: "01",
-		date: "Mon 14 Sep",
-		isoDate: "2026-09-14",
-		countryCode: "AT",
-		name: "Red Bull Ring",
-		country: "Spielberg, Austria",
+		date: "Mon 11 Jan",
+		isoDate: "2027-01-11",
+		countryCode: "BH",
+		name: "Bahrain International Circuit",
+		shortName: "Bahrain",
+		country: "Sakhir, Bahrain",
 	},
 	{
 		round: "02",
-		date: "Mon 21 Sep",
-		isoDate: "2026-09-21",
-		countryCode: "CA",
-		name: "Circuit Gilles-Villeneuve",
-		country: "Montreal, Canada",
+		date: "Mon 18 Jan",
+		isoDate: "2027-01-18",
+		countryCode: "AT",
+		name: "Red Bull Ring",
+		shortName: "Red Bull Ring",
+		country: "Spielberg, Austria",
 	},
 	{
 		round: "03",
-		date: "Mon 05 Oct",
-		isoDate: "2026-10-05",
-		countryCode: "GB",
-		name: "Donington Park",
-		country: "Leicestershire, UK",
+		date: "Mon 01 Feb",
+		isoDate: "2027-02-01",
+		countryCode: "PT",
+		name: "Autódromo Internacional do Algarve",
+		shortName: "Portimão",
+		country: "Portimão, Portugal",
 	},
 	{
 		round: "04",
-		date: "Mon 12 Oct",
-		isoDate: "2026-10-12",
-		countryCode: "GB",
-		name: "Silverstone Circuit",
-		country: "Northamptonshire, UK",
+		date: "Mon 08 Feb",
+		isoDate: "2027-02-08",
+		countryCode: "DE",
+		name: "Hockenheimring GP",
+		shortName: "Hockenheim",
+		country: "Hockenheim, Germany",
 	},
 	{
 		round: "05",
-		date: "Mon 26 Oct",
-		isoDate: "2026-10-26",
-		countryCode: "US",
-		name: "Watkins Glen",
-		country: "New York, USA",
+		date: "Mon 22 Feb",
+		isoDate: "2027-02-22",
+		countryCode: "MY",
+		name: "Sepang International Circuit",
+		shortName: "Sepang",
+		country: "Sepang, Malaysia",
 	},
 	{
 		round: "06",
-		date: "Mon 02 Nov",
-		isoDate: "2026-11-02",
-		countryCode: "US",
-		name: "Laguna Seca",
-		country: "California, USA",
+		date: "Mon 01 Mar",
+		isoDate: "2027-03-01",
+		countryCode: "JP",
+		name: "Fuji Speedway",
+		shortName: "Fuji",
+		country: "Oyama, Japan",
 	},
 	{
 		round: "07",
-		date: "Mon 16 Nov",
-		isoDate: "2026-11-16",
-		countryCode: "US",
-		name: "Road Atlanta",
-		country: "Braselton, USA",
+		date: "Mon 15 Mar",
+		isoDate: "2027-03-15",
+		countryCode: "JP",
+		name: "Mobility Resort Motegi",
+		shortName: "Motegi",
+		country: "Tochigi, Japan",
 	},
 	{
 		round: "08",
-		date: "Mon 07 Dec",
-		isoDate: "2026-12-07",
+		date: "Mon 22 Mar",
+		isoDate: "2027-03-22",
 		countryCode: "BR",
 		name: "Autódromo de Interlagos",
+		shortName: "Interlagos",
 		country: "São Paulo, Brazil",
 	},
 ];
@@ -142,12 +150,12 @@ const seasonStories: Record<string, { car: string; summary: string }> = {
 	},
 };
 
-const hallOfFameSeasons = [acsm.currentSeason, ...acsm.pastSeasons];
+const hallOfFameSeasons = acsm.completedSeasons;
 
 // Season-aware hero status
 const nextRound = {
-	label: "Off-Season",
-	value: "Season 6 Coming Soon",
+	label: "Season 6 Opens",
+	value: "Bahrain · Mon 11 Jan",
 };
 
 const format = [
@@ -195,7 +203,7 @@ const carFeatures = [
 	"Fixed Setup",
 	"High Downforce",
 	"Open Wheel",
-	"Push-to-Pass +0.20 bar",
+	"Overtake System",
 ];
 ---
 
@@ -297,6 +305,15 @@ const carFeatures = [
 					<span class="hero-launch-label">{nextRound.label}</span>
 					<span class="hero-launch-date">{nextRound.value}</span>
 				</p>
+				<div class="hero-countdown" id="heroCountdown" aria-label="Countdown to next race">
+					<div class="cd-unit"><span class="cd-num" data-cd="d">--</span><span class="cd-lbl">Days</span></div>
+					<span class="cd-sep">:</span>
+					<div class="cd-unit"><span class="cd-num" data-cd="h">--</span><span class="cd-lbl">Hrs</span></div>
+					<span class="cd-sep">:</span>
+					<div class="cd-unit"><span class="cd-num" data-cd="m">--</span><span class="cd-lbl">Min</span></div>
+					<span class="cd-sep">:</span>
+					<div class="cd-unit"><span class="cd-num" data-cd="s">--</span><span class="cd-lbl">Sec</span></div>
+				</div>
 			</div>
 
 			<div class="hero-actions">
@@ -366,20 +383,17 @@ const carFeatures = [
 	<section class="car-section" id="car">
 		<div class="wrap car-inner">
 			<div class="car-info reveal">
-				<p class="label car-tag">Official Car</p>
-				<h2 class="car-name">Formula RSS 4</h2>
+				<p class="label car-tag">Official Car · Season 6</p>
+				<h2 class="car-name">Formula RSS Supreme 25</h2>
 				<p class="car-desc section-desc">
-					Lightweight, nimble, and highly responsive. The Formula RSS 4 delivers pure, wheel-to-wheel open-wheel competition with razor-sharp handling and accessible limits for close racing across every circuit.
+					Razor-sharp aero, explosive acceleration, and an Overtake System built for slipstream duels. The Formula RSS Supreme 25 delivers blistering cornering speed and close wheel-to-wheel racing across every circuit.
 				</p>
-				<div class="car-actions">
-					<a href="/manual" class="btn-primary">Car Manual</a>
-				</div>
 			</div>
 
 			<div class="car-visual reveal">
 				<img
 					src={carImage.src}
-					alt="Formula RSS 4 race car"
+					alt="Formula RSS Supreme 25 race car"
 					loading="lazy"
 					decoding="async"
 				/>
@@ -438,10 +452,10 @@ const carFeatures = [
 	<section class="calendar-section" id="calendar">
 		<div class="wrap">
 			<div class="calendar-head reveal">
-				<p class="label">2026 Championship</p>
+				<p class="label">Season 6 · 2027</p>
 				<h2 class="section-title">Calendar</h2>
 				<p class="calendar-sub section-desc">
-					Mondays - 8 rounds - September through December
+					Mondays - 8 rounds - January through March
 				</p>
 			</div>
 
@@ -452,7 +466,7 @@ const carFeatures = [
 							class="cal-row cal-card"
 							data-iso={r.isoDate}
 							data-round={r.round}
-							data-name={r.name}
+							data-name={r.shortName}
 							data-date={r.date}
 						>
 							<div class="cal-card-top">
@@ -608,9 +622,19 @@ const carFeatures = [
 			<div class="footer-brand">
 				Reborn <span>Racing</span>
 			</div>
-			<p class="footer-meta">2026 · Assetto Corsa League</p>
+			<p class="footer-meta">2027 · Assetto Corsa League</p>
 		</div>
 	</footer>
+
+	<div class="start-gantry" id="startGantry" aria-hidden="true">
+		<div class="gantry-bar">
+			<div class="gantry-pod"><span class="gantry-led"></span><span class="gantry-led"></span></div>
+			<div class="gantry-pod"><span class="gantry-led"></span><span class="gantry-led"></span></div>
+			<div class="gantry-pod"><span class="gantry-led"></span><span class="gantry-led"></span></div>
+			<div class="gantry-pod"><span class="gantry-led"></span><span class="gantry-led"></span></div>
+			<div class="gantry-pod"><span class="gantry-led"></span><span class="gantry-led"></span></div>
+		</div>
+	</div>
 
 	<button
 		type="button"
@@ -862,6 +886,54 @@ const carFeatures = [
 		0% { height: 4px; }
 		100% { height: 16px; }
 	}
+
+	/* ── F1 Starting Gantry (5 Red Lights) ── */
+	.start-gantry {
+		position: fixed;
+		top: 102px;
+		left: 50%;
+		transform: translateX(-50%) translateY(-16px);
+		z-index: 95;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.25s ease, transform 0.25s ease;
+	}
+	.start-gantry.is-visible {
+		opacity: 1;
+		transform: translateX(-50%) translateY(0);
+	}
+	.gantry-bar {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		padding: 12px 20px;
+		background: linear-gradient(180deg, #141419 0%, #09090c 100%);
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		border-top: 2px solid rgba(232, 0, 45, 0.55);
+		border-radius: 10px;
+		box-shadow: 0 18px 44px rgba(0, 0, 0, 0.78);
+	}
+	.gantry-pod {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding: 8px 7px;
+		background: #060608;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 6px;
+	}
+	.gantry-led {
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		background: #231015;
+		box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
+		transition: background 0.06s, box-shadow 0.06s;
+	}
+	.gantry-pod.is-lit .gantry-led {
+		background: #ff173d;
+		box-shadow: 0 0 14px rgba(255, 23, 61, 0.95), 0 0 28px rgba(232, 0, 45, 0.65);
+	}
 	@media (max-width: 600px) {
 		.sound-float {
 			top: 98px;
@@ -1083,6 +1155,42 @@ const carFeatures = [
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		color: #ffffff;
+		white-space: nowrap;
+	}
+	.hero-countdown {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		width: fit-content;
+		margin-top: 2px;
+	}
+	.cd-unit {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 5px;
+	}
+	.cd-num {
+		font-family: var(--font-display);
+		font-size: clamp(30px, 3vw, 40px);
+		line-height: 1;
+		letter-spacing: 0.04em;
+		color: #ffffff;
+		font-variant-numeric: tabular-nums;
+	}
+	.cd-lbl {
+		font-family: var(--font-cond);
+		font-size: 15px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--grey-mid);
+	}
+	.cd-sep {
+		font-family: var(--font-display);
+		font-size: 28px;
+		line-height: 1;
+		color: var(--red);
+		opacity: 0.8;
 	}
 
 	.hero-actions {
@@ -2533,31 +2641,137 @@ const carFeatures = [
 		}
 	}
 
-	// Floating sound pill: click to play, click again to mute/pause
+	// Floating sound pill with 5-Red-Lights F1 Start Sequence
 	const soundBtn = document.getElementById("soundFloatBtn");
 	const soundLabel = soundBtn?.querySelector(".sound-label");
 	const themeAudio = document.getElementById("bgThemeAudio") as HTMLAudioElement | null;
+	const gantry = document.getElementById("startGantry");
+	const gantryPods = Array.from(document.querySelectorAll<HTMLElement>(".gantry-pod"));
+	let gantryTimers: number[] = [];
+	let sequenceRunning = false;
+
+	function playBeep(freq: number, durationMs: number) {
+		try {
+			const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+			if (!Ctx) return;
+			const ctx = new Ctx();
+			const osc = ctx.createOscillator();
+			const gain = ctx.createGain();
+			osc.type = "sine";
+			osc.frequency.value = freq;
+			gain.gain.setValueAtTime(0.08, ctx.currentTime);
+			gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationMs / 1000);
+			osc.connect(gain);
+			gain.connect(ctx.destination);
+			osc.start();
+			osc.stop(ctx.currentTime + durationMs / 1000);
+			setTimeout(() => ctx.close(), durationMs + 100);
+		} catch {}
+	}
+
+	function resetGantry() {
+		gantryTimers.forEach((id) => window.clearTimeout(id));
+		gantryTimers = [];
+		sequenceRunning = false;
+		gantryPods.forEach((p) => p.classList.remove("is-lit"));
+		gantry?.classList.remove("is-visible");
+	}
+
 	if (soundBtn && themeAudio) {
 		themeAudio.volume = 0.35;
 		soundBtn.addEventListener("click", async () => {
-			if (themeAudio.paused) {
-				try {
-					await themeAudio.play();
-					soundBtn.classList.add("is-playing");
-					soundBtn.setAttribute("aria-pressed", "true");
-					soundBtn.setAttribute("aria-label", "Mute theme music");
-					if (soundLabel) soundLabel.textContent = "Lights Out";
-				} catch {
-					// Audio playback blocked
-				}
-			} else {
+			if (sequenceRunning || !themeAudio.paused) {
+				resetGantry();
 				themeAudio.pause();
+				themeAudio.muted = false;
 				soundBtn.classList.remove("is-playing");
 				soundBtn.setAttribute("aria-pressed", "false");
 				soundBtn.setAttribute("aria-label", "Play theme music");
 				if (soundLabel) soundLabel.textContent = "Red Flag";
+				return;
 			}
+
+			// Unlock audio element synchronously on click, muted during 5-light sequence
+			sequenceRunning = true;
+			try {
+				themeAudio.muted = true;
+				themeAudio.currentTime = 0;
+				await themeAudio.play();
+			} catch {
+				sequenceRunning = false;
+				return;
+			}
+
+			gantryPods.forEach((p) => p.classList.remove("is-lit"));
+			gantry?.classList.add("is-visible");
+
+			gantryPods.forEach((pod, idx) => {
+				const t = window.setTimeout(() => {
+					pod.classList.add("is-lit");
+					playBeep(440, 85);
+				}, 180 + idx * 360);
+				gantryTimers.push(t);
+			});
+
+			// Lights out!
+			const lightsOutTimer = window.setTimeout(() => {
+				gantryPods.forEach((p) => p.classList.remove("is-lit"));
+				themeAudio.currentTime = 0;
+				themeAudio.muted = false;
+				sequenceRunning = false;
+				soundBtn.classList.add("is-playing");
+				soundBtn.setAttribute("aria-pressed", "true");
+				soundBtn.setAttribute("aria-label", "Mute theme music");
+				if (soundLabel) soundLabel.textContent = "Lights Out";
+
+				const hideTimer = window.setTimeout(() => {
+					gantry?.classList.remove("is-visible");
+				}, 650);
+				gantryTimers.push(hideTimer);
+			}, 180 + 5 * 360 + 480);
+			gantryTimers.push(lightsOutTimer);
 		});
+	}
+
+	// Live Broadcast Countdown to next upcoming race (20:55 Europe/Rome)
+	const cdWrap = document.getElementById("heroCountdown");
+	if (cdWrap && nextRow?.dataset.iso) {
+		const [y, mo, da] = nextRow.dataset.iso.split("-").map(Number);
+		const guess = new Date(Date.UTC(y, mo - 1, da, 20, 55, 0));
+		const parts = new Intl.DateTimeFormat("en-US", {
+			timeZone: "Europe/Rome",
+			hour12: false,
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+			hour: "2-digit",
+			minute: "2-digit",
+		}).formatToParts(guess);
+		const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
+		const romeAsUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"), 0);
+		const targetMs = guess.getTime() - (romeAsUtc - guess.getTime());
+
+		const dEl = cdWrap.querySelector<HTMLElement>('[data-cd="d"]');
+		const hEl = cdWrap.querySelector<HTMLElement>('[data-cd="h"]');
+		const mEl = cdWrap.querySelector<HTMLElement>('[data-cd="m"]');
+		const sEl = cdWrap.querySelector<HTMLElement>('[data-cd="s"]');
+
+		const tickCountdown = () => {
+			const diff = Math.max(0, targetMs - Date.now());
+			const totalSec = Math.floor(diff / 1000);
+			const days = Math.floor(totalSec / 86400);
+			const hrs = Math.floor((totalSec % 86400) / 3600);
+			const mins = Math.floor((totalSec % 3600) / 60);
+			const secs = totalSec % 60;
+			if (dEl) dEl.textContent = String(days).padStart(2, "0");
+			if (hEl) hEl.textContent = String(hrs).padStart(2, "0");
+			if (mEl) mEl.textContent = String(mins).padStart(2, "0");
+			if (sEl) sEl.textContent = String(secs).padStart(2, "0");
+		};
+		tickCountdown();
+		window.setInterval(tickCountdown, 1000);
+	} else if (cdWrap) {
+		cdWrap.style.display = "none";
 	}
 
 	// Highlight active navbar link for the section currently at viewport probe
