@@ -227,7 +227,7 @@ const carFeatures = [
 			>
 				<span class="hamburger"></span>
 			</button>
-			<div class="nav-links">
+			<div class:list={["nav-links", { "is-preseason": !revealSeason6 }]}>
 				<a href="#about" class="nav-link">About Us</a>
 				{revealSeason6 && <a href="#car" class="nav-link">Car</a>}
 				<a href="#format" class="nav-link">Format</a>
@@ -785,9 +785,16 @@ const carFeatures = [
 		-webkit-text-stroke: 1.6px var(--red);
 	}
 	.nav-links {
+		flex: 1;
 		display: flex;
 		align-items: center;
 		gap: 20px;
+	}
+	.nav-links.is-preseason {
+		gap: 28px;
+	}
+	.nav-links > .nav-link:first-child {
+		margin-left: auto;
 	}
 	.nav-links a {
 		font-family: var(--font-cond);
@@ -804,6 +811,7 @@ const carFeatures = [
 		color: var(--red);
 	}
 	.nav-utils {
+		margin-left: auto;
 		display: flex;
 		align-items: center;
 		gap: 10px;
@@ -2251,6 +2259,10 @@ const carFeatures = [
 			transform: translateY(0);
 			opacity: 1;
 			pointer-events: auto;
+		}
+		.nav-links > .nav-link:first-child,
+		.nav-utils {
+			margin-left: 0;
 		}
 		/* Stats: 3 columns on tablet/mobile */
 		.stats-strip {
