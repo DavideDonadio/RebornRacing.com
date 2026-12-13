@@ -26,9 +26,13 @@ const currentDrivers = acsm.currentSeason.drivers.slice(0, 10);
 const currentTeams = acsm.currentSeason.teams.slice(0, 8);
 const currentChampUrl = `https://ac.rebornracing.com/championship/${acsm.currentSeason.id}`;
 
+// Flip to true once Season 6 car & calendar are announced on Discord
+const revealSeason6 = false;
+
 const title = "Reborn Racing";
-const description =
-	"Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. Season 6 launches January 11th in the Formula RSS Supreme 25.";
+const description = revealSeason6
+	? "Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. Season 6 launches January 11th in the Formula RSS Supreme 25."
+	: "Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. Season 6 reveal coming soon.";
 
 const stats = [
 	{ value: "80+", label: "Races Hosted" },
@@ -153,10 +157,9 @@ const seasonStories: Record<string, { car: string; summary: string }> = {
 const hallOfFameSeasons = acsm.completedSeasons;
 
 // Season-aware hero status
-const nextRound = {
-	label: "Season 6 Opens",
-	value: "Bahrain · Mon 11 Jan",
-};
+const nextRound = revealSeason6
+	? { label: "Season 6 Opens", value: "Bahrain · Mon 11 Jan" }
+	: { label: "Season 6", value: "Announcement Coming Soon" };
 
 const format = [
 	{
@@ -226,9 +229,9 @@ const carFeatures = [
 			</button>
 			<div class="nav-links">
 				<a href="#about" class="nav-link">About Us</a>
-				<a href="#car" class="nav-link">Car</a>
+				{revealSeason6 && <a href="#car" class="nav-link">Car</a>}
 				<a href="#format" class="nav-link">Format</a>
-				<a href="#calendar" class="nav-link">Calendar</a>
+				{revealSeason6 && <a href="#calendar" class="nav-link">Calendar</a>}
 				<a href="#standings" class="nav-link">Standings</a>
 				<a href="#hall-of-fame" class="nav-link">Hall of Fame</a>
 				<div class="nav-utils">
@@ -305,20 +308,25 @@ const carFeatures = [
 					<span class="hero-launch-label">{nextRound.label}</span>
 					<span class="hero-launch-date">{nextRound.value}</span>
 				</p>
-				<div class="hero-countdown" id="heroCountdown" aria-label="Countdown to next race">
-					<div class="cd-unit"><span class="cd-num" data-cd="d">--</span><span class="cd-lbl">Days</span></div>
-					<span class="cd-sep">:</span>
-					<div class="cd-unit"><span class="cd-num" data-cd="h">--</span><span class="cd-lbl">Hrs</span></div>
-					<span class="cd-sep">:</span>
-					<div class="cd-unit"><span class="cd-num" data-cd="m">--</span><span class="cd-lbl">Min</span></div>
-					<span class="cd-sep">:</span>
-					<div class="cd-unit"><span class="cd-num" data-cd="s">--</span><span class="cd-lbl">Sec</span></div>
-				</div>
+				{revealSeason6 && (
+					<div class="hero-countdown" id="heroCountdown" aria-label="Countdown to next race">
+						<div class="cd-unit"><span class="cd-num" data-cd="d">--</span><span class="cd-lbl">Days</span></div>
+						<span class="cd-sep">:</span>
+						<div class="cd-unit"><span class="cd-num" data-cd="h">--</span><span class="cd-lbl">Hrs</span></div>
+						<span class="cd-sep">:</span>
+						<div class="cd-unit"><span class="cd-num" data-cd="m">--</span><span class="cd-lbl">Min</span></div>
+						<span class="cd-sep">:</span>
+						<div class="cd-unit"><span class="cd-num" data-cd="s">--</span><span class="cd-lbl">Sec</span></div>
+					</div>
+				)}
 			</div>
 
 			<div class="hero-actions">
 				<a href="#join" class="btn-primary">Join the Grid</a>
-				<a href="#calendar" class="btn-ghost">View Calendar</a>
+				{revealSeason6
+					? <a href="#calendar" class="btn-ghost">View Calendar</a>
+					: <a href="#standings" class="btn-ghost">View Standings</a>
+				}
 			</div>
 		</div>
 
@@ -380,6 +388,7 @@ const carFeatures = [
 	</section>
 
 	<!-- ══════════════════════════ CAR SECTION ══════════════════════════ -->
+	{revealSeason6 && (
 	<section class="car-section" id="car">
 		<div class="wrap car-inner">
 			<div class="car-info reveal">
@@ -414,6 +423,7 @@ const carFeatures = [
 			</div>
 		</div>
 	</section>
+	)}
 
 	<!-- ══════════════════════════ FORMAT ══════════════════════════ -->
 	<section class="format-section" id="format">
@@ -449,6 +459,7 @@ const carFeatures = [
 	</section>
 
 	<!-- ══════════════════════════ CALENDAR ══════════════════════════ -->
+	{revealSeason6 && (
 	<section class="calendar-section" id="calendar">
 		<div class="wrap">
 			<div class="calendar-head reveal">
@@ -498,6 +509,7 @@ const carFeatures = [
 			</div>
 		</div>
 	</section>
+	)}
 
 	<!-- ══════════════════════════ STANDINGS & HALL OF FAME ══════════════════════════ -->
 	<section class="standings-section" id="standings" data-champ-id={acsm.currentSeason.id}>

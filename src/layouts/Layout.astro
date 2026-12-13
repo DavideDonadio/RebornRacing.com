@@ -5,15 +5,15 @@ interface Props {
 }
 
 import logoImage from "../assets/imgs/logo.png";
-import carImage from "../assets/imgs/formula_rss_supreme_25.jpg";
+import ogImage from "../assets/imgs/hero-bg.png";
 
 const {
 	title = 'Reborn Racing | Precision Sim Racing League',
 	description =
-		'Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. Season 6 launches January 11th in the Formula RSS Supreme 25.'
+		'Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. Season 6 reveal coming soon.'
 } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://rebornracing.com').href;
-const ogImageUrl = new URL(carImage.src, Astro.site ?? 'https://rebornracing.com').href;
+const ogImageUrl = new URL(ogImage.src, Astro.site ?? 'https://rebornracing.com').href;
 ---
 
 <!doctype html>
