@@ -439,20 +439,27 @@ const carFeatures = [
 
 			<div class="format-schedule reveal">
 				{
-					format.map((item) => (
-						<div class={`format-row format-row--${item.variant}`}>
-							<span class="format-row-num">{item.num}</span>
-							<span class="format-row-phase">{item.phase}</span>
-							<span class="format-row-dur">{item.time}</span>
-							<span
-								class="format-row-time js-local-time"
-								data-rome-hour={item.romeHour}
-								data-rome-min={item.romeMin}
-							>
-								{item.start}
-							</span>
-						</div>
-					))
+					format.map((item) => {
+						const isTbd = !revealSeason6 && item.variant !== "briefing";
+						return (
+							<div class={`format-row format-row--${item.variant}`}>
+								<span class="format-row-num">{item.num}</span>
+								<span class="format-row-phase">{item.phase}</span>
+								<span class="format-row-dur">{isTbd ? "" : item.time}</span>
+								{isTbd ? (
+									<span class="format-row-time format-row-time--tbd">TBD</span>
+								) : (
+									<span
+										class="format-row-time js-local-time"
+										data-rome-hour={item.romeHour}
+										data-rome-min={item.romeMin}
+									>
+										{item.start}
+									</span>
+								)}
+							</div>
+						);
+					})
 				}
 			</div>
 		</div>
@@ -1535,6 +1542,9 @@ const carFeatures = [
 		color: #ffffff;
 		text-align: right;
 	}
+	.format-row-time--tbd {
+		color: var(--grey-light);
+	}
 	@media (max-width: 768px) {
 		.format-row {
 			grid-template-columns: 44px 1fr;
@@ -1544,6 +1554,9 @@ const carFeatures = [
 		.format-row-dur {
 			grid-column: 2;
 			font-size: 18px;
+		}
+		.format-row-dur:empty {
+			display: none;
 		}
 		.format-row-time {
 			grid-column: 2;
