@@ -26,13 +26,16 @@ const currentDrivers = acsm.currentSeason.drivers.slice(0, 10);
 const currentTeams = acsm.currentSeason.teams.slice(0, 8);
 const currentChampUrl = `https://ac.rebornracing.com/championship/${acsm.currentSeason.id}`;
 
-// Flip to true once Season 6 car & calendar are announced on Discord
+// Reveal flags as Season 6 announcements go live on Discord
+const revealSeason6Car = true;
 const revealSeason6 = false;
 
 const title = "Reborn Racing";
 const description = revealSeason6
 	? "Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. Season 6 launches January 11th in the Formula RSS Supreme 25."
-	: "Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. Season 6 reveal coming soon.";
+	: revealSeason6Car
+		? "Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. Season 6 launches in the Formula RSS Supreme 25 — calendar reveal coming soon."
+		: "Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. Season 6 reveal coming soon.";
 
 const stats = [
 	{ value: "80+", label: "Races Hosted" },
@@ -229,7 +232,7 @@ const carFeatures = [
 			</button>
 			<div class:list={["nav-links", { "is-preseason": !revealSeason6 }]}>
 				<a href="#about" class="nav-link">About Us</a>
-				{revealSeason6 && <a href="#car" class="nav-link">Car</a>}
+				{revealSeason6Car && <a href="#car" class="nav-link">Car</a>}
 				<a href="#format" class="nav-link">Format</a>
 				{revealSeason6 && <a href="#calendar" class="nav-link">Calendar</a>}
 				<a href="#standings" class="nav-link">Standings</a>
@@ -388,7 +391,7 @@ const carFeatures = [
 	</section>
 
 	<!-- ══════════════════════════ CAR SECTION ══════════════════════════ -->
-	{revealSeason6 && (
+	{revealSeason6Car && (
 	<section class="car-section" id="car">
 		<div class="wrap car-inner">
 			<div class="car-info reveal">
