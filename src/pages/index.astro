@@ -177,7 +177,7 @@ const format = [
 	{
 		num: "01",
 		phase: "Qualifying",
-		time: "15 min",
+		time: "6 min",
 		start: "21:00 CET",
 		romeHour: 21,
 		romeMin: 0,
@@ -186,19 +186,19 @@ const format = [
 	{
 		num: "02",
 		phase: "Feature Race",
-		time: "50 min",
-		start: "21:20 CET",
+		time: "45 min",
+		start: "21:10 CET",
 		romeHour: 21,
-		romeMin: 20,
+		romeMin: 10,
 		variant: "main",
 	},
 	{
 		num: "03",
-		phase: "Inverted Grid Sprint",
-		time: "25 min",
-		start: "22:10 CET",
+		phase: "Sprint Race",
+		time: "22.5 min",
+		start: "22:00 CET",
 		romeHour: 22,
-		romeMin: 10,
+		romeMin: 0,
 		variant: "sprint",
 	},
 ];
@@ -435,34 +435,29 @@ const carFeatures = [
 				<p class="label">Championship Structure</p>
 				<h2 class="section-title">Format</h2>
 				<p class="format-sub section-desc">
-					Single qualifying session, then Race followed by Inverted
-					Grid Sprint.
+					1 outlap + 2 push laps qualifying, then fixed-lap Feature Race followed by Top-8 Inverted Grid Sprint.
 				</p>
 			</div>
 
 			<div class="format-schedule reveal">
 				{
-					format.map((item) => {
-						const isTbd = !revealSeason6 && item.variant !== "briefing";
-						return (
-							<div class={`format-row format-row--${item.variant}`}>
-								<span class="format-row-num">{item.num}</span>
-								<span class="format-row-phase">{item.phase}</span>
-								<span class="format-row-dur">{isTbd ? "" : item.time}</span>
-								{isTbd ? (
-									<span class="format-row-time format-row-time--tbd">TBD</span>
-								) : (
-									<span
-										class="format-row-time js-local-time"
-										data-rome-hour={item.romeHour}
-										data-rome-min={item.romeMin}
-									>
-										{item.start}
-									</span>
-								)}
-							</div>
-						);
-					})
+					format.map((item) => (
+						<div class={`format-row format-row--${item.variant}`}>
+							<span class="format-row-num">{item.num}</span>
+							<span class="format-row-phase">{item.phase}</span>
+							<span class="format-row-dur">
+								<span class="format-row-dur-val">{item.time.replace(/\s*min$/i, "")}</span>
+								<span class="format-row-dur-unit">min</span>
+							</span>
+							<span
+								class="format-row-time js-local-time"
+								data-rome-hour={item.romeHour}
+								data-rome-min={item.romeMin}
+							>
+								{item.start}
+							</span>
+						</div>
+					))
 				}
 			</div>
 		</div>
@@ -1529,12 +1524,20 @@ const carFeatures = [
 		color: #ffffff;
 	}
 	.format-row-dur {
+		display: inline-grid;
+		grid-template-columns: 52px auto;
+		gap: 6px;
+		align-items: baseline;
 		font-family: var(--font-cond);
 		font-size: 22px;
 		font-weight: 600;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		color: var(--grey-light);
+		font-variant-numeric: tabular-nums;
+	}
+	.format-row-dur-val {
+		text-align: right;
 	}
 	.format-row-time {
 		font-family: var(--font-cond);
