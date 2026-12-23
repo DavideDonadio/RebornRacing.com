@@ -147,29 +147,42 @@ const calendar = [
 	},
 ];
 
-const seasonStories: Record<string, { car: string; summary: string }> = {
+const seasonStories: Record<
+	string,
+	{ car: string; countryCode: string; country: string; summary: string }
+> = {
 	"Season 5": {
 		car: "Formula RSS 4",
+		countryCode: "US",
+		country: "United States",
 		summary:
 			"Relentless consistency (3 wins, 11 podiums, never outside the top 5) kept Clovis in striking distance until six-time winner Roberto Radocchia's dominant campaign ended with an unfortunate retirement at the Interlagos finale, sealing a 21.5-point title swing.",
 	},
 	"Season 4": {
 		car: "Formula RSS 3 V6",
+		countryCode: "ES",
+		country: "Spain",
 		summary:
 			"Dominated with 7 wins and a 100% podium rate (15 podiums in 15 starts), sitting out two rounds and still sealing the crown by 64 points with a P12-to-P1 charge at Interlagos.",
 	},
 	"Season 3": {
 		car: "Formula Hybrid 2025",
+		countryCode: "IT",
+		country: "Italy",
 		summary:
 			"Swept 7 wins and 12 straight podiums across the opening six rounds to lock up the title on 183 points, withstanding Brooks's five-Feature-win late charge.",
 	},
 	"Season 2": {
 		car: "Formula RSS Supreme 25",
+		countryCode: "SE",
+		country: "Sweden",
 		summary:
 			"Trailed Christian Capuano early before surging ahead at Suzuka and sealing the title at Interlagos — taking 5 wins and sweeping all 7 Feature Race podiums for 197 points.",
 	},
 	"Season 1": {
 		car: "2008 F1 · McLaren",
+		countryCode: "IT",
+		country: "Italy",
 		summary:
 			"Led wire-to-wire with 6 wins in 7 starts, surviving an 8-point mid-season gap after missing Britain to sweep the final three rounds and clinch by 49 points.",
 	},
@@ -613,7 +626,19 @@ const carFeatures = [
 											<span class="hof-season">{s.shortName} Champion</span>
 											{story && <span class="hof-car">{story.car}</span>}
 										</div>
-										<h3 class="hof-driver" title={champ.driver}>{champ.driver}</h3>
+										<div class="hof-driver-row">
+											{story?.countryCode && (
+												<img
+													class="hof-flag"
+													src={getFlagUrl(story.countryCode)}
+													alt={`${story.country} flag`}
+													title={story.country}
+													loading="lazy"
+													decoding="async"
+												/>
+											)}
+											<h3 class="hof-driver" title={champ.driver}>{champ.driver}</h3>
+										</div>
 										<p class="hof-team">{champ.team || "Independent"}</p>
 										{story && <p class="hof-summary">{story.summary}</p>}
 									</a>
@@ -2052,6 +2077,22 @@ const carFeatures = [
 		border: 1px solid var(--border-mid);
 		padding: 5px 12px;
 	}
+	.hof-driver-row {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		margin-top: 4px;
+		min-width: 0;
+	}
+	.hof-flag {
+		width: 34px;
+		height: 24px;
+		object-fit: cover;
+		border-radius: 2px;
+		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+		flex-shrink: 0;
+		transform: translateY(-2px);
+	}
 	.hof-driver {
 		font-family: var(--font-display);
 		font-size: clamp(34px, 3.2vw, 44px);
@@ -2060,7 +2101,6 @@ const carFeatures = [
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
-		margin-top: 4px;
 	}
 	.hof-team {
 		font-family: var(--font-cond);
