@@ -28,11 +28,11 @@ const currentChampUrl = `https://ac.rebornracing.com/championship/${acsm.current
 
 // Reveal flags as Season 6 announcements go live on Discord
 const revealSeason6Car = true;
-const revealSeason6 = false;
+const revealSeason6 = true;
 
 const title = "Reborn Racing";
 const description = revealSeason6
-	? "Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. Season 6 launches January 11th in the Formula RSS Supreme 25."
+	? "Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. Season 6 launches January 18th in the Formula RSS Supreme 25."
 	: revealSeason6Car
 		? "Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. Season 6 launches in the Formula RSS Supreme 25 — calendar reveal coming soon."
 		: "Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. Season 6 reveal coming soon.";
@@ -57,73 +57,91 @@ const getFlagUrl = (countryCode: string) =>
 const calendar = [
 	{
 		round: "01",
-		date: "Mon 11 Jan",
-		isoDate: "2027-01-11",
+		date: "Mon 18 Jan",
+		isoDate: "2027-01-18",
 		countryCode: "BH",
-		name: "Bahrain International Circuit",
+		name: "Bahrain",
 		shortName: "Bahrain",
 		country: "Sakhir, Bahrain",
 	},
 	{
 		round: "02",
-		date: "Mon 18 Jan",
-		isoDate: "2027-01-18",
+		date: "Mon 01 Feb",
+		isoDate: "2027-02-01",
+		countryCode: "MY",
+		name: "Sepang",
+		shortName: "Sepang",
+		country: "Selangor, Malaysia",
+	},
+	{
+		round: "03",
+		date: "Mon 15 Feb",
+		isoDate: "2027-02-15",
+		countryCode: "JP",
+		name: "Fuji Speedway",
+		shortName: "Fuji Speedway",
+		country: "Shizuoka, Japan",
+	},
+	{
+		round: "04",
+		date: "Mon 01 Mar",
+		isoDate: "2027-03-01",
+		countryCode: "JP",
+		name: "Motegi",
+		shortName: "Motegi",
+		country: "Tochigi, Japan",
+	},
+	{
+		round: "05",
+		date: "Mon 15 Mar",
+		isoDate: "2027-03-15",
+		countryCode: "BE",
+		name: "Spa",
+		shortName: "Spa",
+		country: "Stavelot, Belgium",
+	},
+	{
+		round: "06",
+		date: "Mon 05 Apr",
+		isoDate: "2027-04-05",
+		countryCode: "DE",
+		name: "Hockenheim",
+		shortName: "Hockenheim",
+		country: "Baden-Württemberg, Germany",
+	},
+	{
+		round: "07",
+		date: "Mon 19 Apr",
+		isoDate: "2027-04-19",
+		countryCode: "IT",
+		name: "Mugello",
+		shortName: "Mugello",
+		country: "Scarperia, Italy",
+	},
+	{
+		round: "08",
+		date: "Mon 03 May",
+		isoDate: "2027-05-03",
 		countryCode: "AT",
 		name: "Red Bull Ring",
 		shortName: "Red Bull Ring",
 		country: "Spielberg, Austria",
 	},
 	{
-		round: "03",
-		date: "Mon 01 Feb",
-		isoDate: "2027-02-01",
-		countryCode: "PT",
-		name: "Autódromo Internacional do Algarve",
-		shortName: "Portimão",
-		country: "Portimão, Portugal",
+		round: "09",
+		date: "Mon 17 May",
+		isoDate: "2027-05-17",
+		countryCode: "US",
+		name: "COTA",
+		shortName: "COTA",
+		country: "Austin, United States",
 	},
 	{
-		round: "04",
-		date: "Mon 08 Feb",
-		isoDate: "2027-02-08",
-		countryCode: "DE",
-		name: "Hockenheimring GP",
-		shortName: "Hockenheim",
-		country: "Hockenheim, Germany",
-	},
-	{
-		round: "05",
-		date: "Mon 22 Feb",
-		isoDate: "2027-02-22",
-		countryCode: "MY",
-		name: "Sepang International Circuit",
-		shortName: "Sepang",
-		country: "Sepang, Malaysia",
-	},
-	{
-		round: "06",
-		date: "Mon 01 Mar",
-		isoDate: "2027-03-01",
-		countryCode: "JP",
-		name: "Fuji Speedway",
-		shortName: "Fuji",
-		country: "Oyama, Japan",
-	},
-	{
-		round: "07",
-		date: "Mon 15 Mar",
-		isoDate: "2027-03-15",
-		countryCode: "JP",
-		name: "Mobility Resort Motegi",
-		shortName: "Motegi",
-		country: "Tochigi, Japan",
-	},
-	{
-		round: "08",
-		date: "Mon 22 Mar",
-		isoDate: "2027-03-22",
+		round: "10",
+		date: "Mon 31 May",
+		isoDate: "2027-05-31",
 		countryCode: "BR",
-		name: "Autódromo de Interlagos",
+		name: "Interlagos",
 		shortName: "Interlagos",
 		country: "São Paulo, Brazil",
 	},
@@ -161,7 +179,7 @@ const hallOfFameSeasons = acsm.completedSeasons;
 
 // Season-aware hero status
 const nextRound = revealSeason6
-	? { label: "Season 6 Opens", value: "Bahrain · Mon 11 Jan" }
+	? { label: "Season 6 Opens", value: "Bahrain · Mon 18 Jan" }
 	: { label: "Season 6", value: "Announcement Coming Soon" };
 
 const format = [
@@ -202,9 +220,6 @@ const format = [
 		variant: "sprint",
 	},
 ];
-const calendarLeft = calendar.slice(0, 4);
-const calendarRight = calendar.slice(4, 8);
-
 const carFeatures = [
 	"Fixed Setup",
 	"High Downforce",
@@ -302,7 +317,7 @@ const carFeatures = [
 			<div class="hero-highlight">
 				<p class="hero-metrics">
 					<span>24 Drivers</span>
-					<span>8 Circuits</span>
+					<span>10 Circuits</span>
 					<span class="hero-metrics-champion"
 						><span>1 Champion</span></span
 					>
@@ -471,7 +486,7 @@ const carFeatures = [
 				<p class="label">Season 6 · 2027</p>
 				<h2 class="section-title">Calendar</h2>
 				<p class="calendar-sub section-desc">
-					Mondays - 8 rounds - January through March
+					Mondays · 10 rounds · January through May
 				</p>
 			</div>
 
@@ -1578,7 +1593,7 @@ const carFeatures = [
 		background: var(--bg);
 	}
 	.calendar-section .wrap {
-		max-width: 1160px;
+		max-width: 1240px;
 	}
 	.calendar-head {
 		margin-bottom: 44px;
@@ -1589,14 +1604,14 @@ const carFeatures = [
 
 	.cal-grid {
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: 18px;
+		grid-template-columns: repeat(5, 1fr);
+		gap: 16px;
 	}
 	.cal-card {
 		background: var(--surface);
 		border: 1px solid var(--border);
 		border-top: 3px solid rgba(255, 255, 255, 0.16);
-		padding: 24px 22px;
+		padding: 22px 18px;
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
@@ -1692,7 +1707,7 @@ const carFeatures = [
 		text-transform: uppercase;
 		color: var(--grey-light);
 	}
-	@media (max-width: 1024px) {
+	@media (max-width: 1100px) {
 		.cal-grid {
 			grid-template-columns: repeat(2, 1fr);
 		}
