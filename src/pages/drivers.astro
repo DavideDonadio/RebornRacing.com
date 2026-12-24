@@ -1,0 +1,1153 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ServerStatus from "../components/ServerStatus.astro";
+import { fetchDriversDatabase } from "../lib/driver-stats";
+
+const db = await fetchDriversDatabase();
+const getFlagUrl = (code: string) => `https://flagcdn.com/w40/${code.toLowerCase()}.png`;
+const fmtNum = (n: number | null) => (n === null ? "—" : String(n));
+const fmtPts = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+const ratingClass = (r: string) =>
+	r === "A" ? "sr-a" : r === "B" ? "sr-b" : r === "C" ? "sr-c" : r === "D" ? "sr-d" : "sr-na";
+const updatedLabel = new Date(db.fetchedAt).toLocaleDateString("en-GB", {
+	day: "2-digit",
+	month: "short",
+	year: "numeric",
+	timeZone: "UTC",
+});
+
+const payload = {
+	allTime: db.allTime,
+	seasons: db.seasons.map((s) => ({
+		slug: s.slug,
+		label: s.label,
+		name: s.name,
+		eventCount: s.eventCount,
+		drivers: s.drivers,
+	})),
+};
+---
+
+<Layout
+	title="Drivers Database · Reborn Racing"
+	description="All-time and per-season Assetto Corsa driver statistics for Reborn Racing — GPs, wins, sprint wins, podiums, poles, fastest laps, points, average finish, and incident ratios."
+>
+	<!-- ══════════════════════════ NAV ══════════════════════════ -->
+	<nav class="nav">
+		<div class="nav-inner">
+			<a href="/" class="nav-brand">
+				<span class="nav-brand-name">
+					<span class="nav-brand-reborn">Reborn</span>
+					<span class="nav-brand-racing">Racing</span>
+				</span>
+			</a>
+			<button
+				class="mobile-toggle"
+				aria-label="Toggle Menu"
+				aria-expanded="false"
+			>
+				<span class="hamburger"></span>
+			</button>
+			<div class="nav-links">
+				<a href="/#about" class="nav-link">About Us</a>
+				<a href="/#car" class="nav-link">Car</a>
+				<a href="/#format" class="nav-link">Format</a>
+				<a href="/#calendar" class="nav-link">Calendar</a>
+				<a href="/#standings" class="nav-link is-active">Standings</a>
+				<a href="/#hall-of-fame" class="nav-link">Hall of Fame</a>
+				<div class="nav-utils">
+					<ServerStatus />
+					<a
+						href="https://rebornracing.com/discord"
+						class="nav-discord"
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label="Join Discord"
+						title="Join Discord"
+					>
+						<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+							<path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+						</svg>
+					</a>
+				</div>
+			</div>
+		</div>
+	</nav>
+
+	<!-- ══════════════════════════ MAIN ══════════════════════════ -->
+	<main class="db-page">
+		<div class="db-wrap">
+			<header class="db-head">
+				<div class="db-head-left">
+					<p class="label">Official ACSM Archive · Auto-Synced</p>
+					<h1 class="db-title">Drivers <span>Database</span></h1>
+					<p class="db-sub">
+						{db.allTime.length} drivers · {db.seasons.length} seasons · {db.totalRaces} races tracked · Updated {updatedLabel}
+					</p>
+				</div>
+
+				<div class="db-actions">
+					<div class="db-search-wrap">
+						<svg class="db-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+							<circle cx="11" cy="11" r="8"></circle>
+							<path d="m21 21-4.3-4.3"></path>
+						</svg>
+						<input
+							type="search"
+							id="driverSearch"
+							class="db-search"
+							placeholder="Search driver..."
+							autocomplete="off"
+							aria-label="Search driver by name"
+						/>
+					</div>
+					<button type="button" id="downloadCsvBtn" class="db-csv-btn">
+						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+							<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+							<polyline points="7 10 12 15 17 10"></polyline>
+							<line x1="12" y1="15" x2="12" y2="3"></line>
+						</svg>
+						Download CSV
+					</button>
+				</div>
+			</header>
+
+			<!-- Season Tabs -->
+			<div class="db-tabs-bar">
+				<div class="db-tabs" role="tablist" aria-label="Season filter">
+					<button
+						type="button"
+						class="db-tab is-active"
+						data-season="all"
+						role="tab"
+						aria-selected="true"
+					>
+						All-Time
+					</button>
+					{
+						db.seasons.map((s) => (
+							<button
+								type="button"
+								class="db-tab"
+								data-season={s.slug}
+								role="tab"
+								aria-selected="false"
+							>
+								{s.label}
+							</button>
+						))
+					}
+				</div>
+				<span class="db-count" id="driverCountLabel">
+					Showing {db.allTime.length} drivers
+				</span>
+			</div>
+
+			<!-- Data Table -->
+			<div class="db-table-shell">
+				<div class="db-table-scroll">
+					<table class="db-table" id="driversTable">
+						<thead>
+							<tr>
+								<th class="col-pos">#</th>
+								<th class="col-driver">
+									<button type="button" class="sort-btn" data-sort="name" data-dir-default="asc">
+										Driver <span class="sort-arrow"></span>
+									</button>
+								</th>
+								<th class="col-num">
+									<button type="button" class="sort-btn" data-sort="starts" data-dir-default="desc">
+										GPs <span class="sort-arrow"></span>
+									</button>
+								</th>
+								<th class="col-num">
+									<button type="button" class="sort-btn" data-sort="wins" data-dir-default="desc">
+										Wins <span class="sort-arrow"></span>
+									</button>
+								</th>
+								<th class="col-num">
+									<button type="button" class="sort-btn" data-sort="sprintWins" data-dir-default="desc">
+										Sprint Wins <span class="sort-arrow"></span>
+									</button>
+								</th>
+								<th class="col-num">
+									<button type="button" class="sort-btn" data-sort="podiums" data-dir-default="desc">
+										Podiums <span class="sort-arrow"></span>
+									</button>
+								</th>
+								<th class="col-num">
+									<button type="button" class="sort-btn" data-sort="top5s" data-dir-default="desc">
+										Top 5s <span class="sort-arrow"></span>
+									</button>
+								</th>
+								<th class="col-num">
+									<button type="button" class="sort-btn" data-sort="poles" data-dir-default="desc">
+										Poles <span class="sort-arrow"></span>
+									</button>
+								</th>
+								<th class="col-num">
+									<button type="button" class="sort-btn" data-sort="fastestLaps" data-dir-default="desc">
+										Fastest Laps <span class="sort-arrow"></span>
+									</button>
+								</th>
+								<th class="col-num col-pts">
+									<button type="button" class="sort-btn is-sorted is-desc" data-sort="points" data-dir-default="desc">
+										Points <span class="sort-arrow"></span>
+									</button>
+								</th>
+								<th class="col-num">
+									<button type="button" class="sort-btn" data-sort="avgFinish" data-dir-default="asc">
+										AVG Finish <span class="sort-arrow"></span>
+									</button>
+								</th>
+								<th class="col-num">
+									<button type="button" class="sort-btn" data-sort="avgQuali" data-dir-default="asc">
+										AVG Quali <span class="sort-arrow"></span>
+									</button>
+								</th>
+								<th class="col-center">
+									<button type="button" class="sort-btn" data-sort="safetyRating" data-dir-default="desc">
+										Safety Rating <span class="sort-arrow"></span>
+									</button>
+								</th>
+							</tr>
+						</thead>
+						<tbody id="driversTableBody">
+							{
+								db.allTime.map((d, idx) => (
+									<tr class={idx < 3 ? `row-p${idx + 1}` : ""}>
+										<td class="col-pos">{String(idx + 1).padStart(2, "0")}</td>
+										<td class="col-driver">
+											<span class="driver-cell">
+												{d.countryCode ? (
+													<img
+														class="driver-flag"
+														src={getFlagUrl(d.countryCode)}
+														alt=""
+														loading="lazy"
+														decoding="async"
+													/>
+												) : (
+													<span class="driver-flag-placeholder" aria-hidden="true"></span>
+												)}
+												<span class="driver-name">{d.name}</span>
+											</span>
+										</td>
+										<td class="col-num">{d.starts}</td>
+										<td class="col-num">{d.wins}</td>
+										<td class="col-num">{d.sprintWins}</td>
+										<td class="col-num">{d.podiums}</td>
+										<td class="col-num">{d.top5s}</td>
+										<td class="col-num">{d.poles}</td>
+										<td class="col-num">{d.fastestLaps}</td>
+										<td class="col-num col-pts">{fmtPts(d.points)}</td>
+										<td class="col-num">{fmtNum(d.avgFinish)}</td>
+										<td class="col-num">{fmtNum(d.avgQuali)}</td>
+										<td class="col-center">
+											<span
+												class={`sr-badge ${ratingClass(d.safetyRating)}`}
+												title={d.safetyScore !== null ? `Safety Score: ${d.safetyScore.toFixed(1)}` : "Minimum 5 GPs required"}
+											>
+												{d.safetyRating}
+											</span>
+										</td>
+									</tr>
+								))
+							}
+						</tbody>
+					</table>
+				</div>
+				<div class="db-empty" id="driversEmptyState" hidden>
+					No drivers match your search.
+				</div>
+			</div>
+
+			<p class="db-footnote">
+				Points reflect official ACSM championship standings (including drop rounds and steward penalties). Race Director &amp; Safety Car sessions are excluded. Safety Rating (A–D) is based on car-to-car incidents per race for drivers with at least 5 GPs — hover any badge to view the exact score.
+			</p>
+		</div>
+	</main>
+
+	<!-- ══════════════════════════ FOOTER ══════════════════════════ -->
+	<footer class="footer">
+		<div class="footer-inner">
+			<div class="footer-brand">
+				Reborn <span>Racing</span>
+			</div>
+			<p class="footer-meta">2027 · Assetto Corsa League</p>
+		</div>
+	</footer>
+
+	<script
+		type="application/json"
+		id="driversDbData"
+		set:html={JSON.stringify(payload).replace(/<\//g, "<\\/")}
+	/>
+</Layout>
+
+<style>
+	/* ════════════════ NAV (matches index.astro) ════════════════ */
+	.nav {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 100;
+		background: rgba(8, 8, 9, 0.94);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+	}
+	.nav-inner {
+		max-width: 1160px;
+		margin: 0 auto;
+		padding: 0 40px;
+		height: 84px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+	}
+	.nav-brand {
+		display: flex;
+		align-items: center;
+		flex-shrink: 0;
+	}
+	.nav-brand-name {
+		font-family: var(--font-display);
+		font-size: 38px;
+		line-height: 0.85;
+		padding-top: 3px;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+	}
+	.nav-brand-reborn {
+		color: #ffffff;
+	}
+	.nav-brand-racing {
+		color: transparent;
+		-webkit-text-stroke: 1.6px var(--red);
+	}
+	.nav-links {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		gap: 20px;
+	}
+	.nav-links > .nav-link:first-child {
+		margin-left: auto;
+	}
+	.nav-links a {
+		font-family: var(--font-cond);
+		font-size: 20px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: #ffffff;
+		white-space: nowrap;
+		transition: color 0.2s;
+	}
+	.nav-links a:hover,
+	.nav-links a.is-active {
+		color: var(--red);
+	}
+	.nav-utils {
+		margin-left: auto;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+	.nav-discord {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		border-radius: 6px;
+		background: rgba(255, 255, 255, 0.05);
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		color: #ffffff !important;
+		transition: background 0.2s, border-color 0.2s, transform 0.2s;
+	}
+	.nav-discord:hover {
+		background: #5865f2;
+		border-color: #5865f2;
+		transform: translateY(-1px);
+	}
+	.mobile-toggle {
+		display: none;
+		background: transparent;
+		border: none;
+		cursor: pointer;
+		padding: 8px;
+		position: relative;
+		z-index: 200;
+	}
+	.hamburger {
+		display: block;
+		width: 24px;
+		height: 2px;
+		background: #ffffff;
+		position: relative;
+		transition: background 0.2s;
+	}
+	.hamburger::before,
+	.hamburger::after {
+		content: "";
+		position: absolute;
+		width: 24px;
+		height: 2px;
+		background: #ffffff;
+		left: 0;
+		transition: transform 0.3s, top 0.3s, bottom 0.3s;
+	}
+	.hamburger::before { top: -8px; }
+	.hamburger::after { bottom: -8px; }
+	.mobile-toggle[aria-expanded="true"] .hamburger { background: transparent; }
+	.mobile-toggle[aria-expanded="true"] .hamburger::before { transform: rotate(45deg); top: 0; }
+	.mobile-toggle[aria-expanded="true"] .hamburger::after { transform: rotate(-45deg); bottom: 0; }
+
+	/* ════════════════ PAGE LAYOUT ════════════════ */
+	.db-page {
+		min-height: calc(100svh - 90px);
+		padding: 132px 0 100px;
+		background:
+			radial-gradient(ellipse 65% 40% at 50% 0%, rgba(232, 0, 45, 0.1), transparent 70%),
+			var(--bg);
+	}
+	.db-wrap {
+		max-width: 1760px;
+		margin: 0 auto;
+		padding: 0 28px;
+	}
+	.db-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: 28px;
+		flex-wrap: wrap;
+		margin-bottom: 36px;
+	}
+	.label {
+		font-family: var(--font-cond);
+		font-size: 16px;
+		font-weight: 700;
+		letter-spacing: 0.24em;
+		text-transform: uppercase;
+		color: var(--red);
+		margin-bottom: 10px;
+	}
+	.db-title {
+		font-family: var(--font-display);
+		font-size: clamp(50px, 5.5vw, 76px);
+		line-height: 0.94;
+		letter-spacing: 0.03em;
+		color: #ffffff;
+		margin: 0;
+	}
+	.db-title span {
+		color: var(--red);
+	}
+	.db-sub {
+		margin-top: 12px;
+		font-size: 17px;
+		color: var(--grey-light);
+		letter-spacing: 0.02em;
+	}
+
+	.db-actions {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		flex-wrap: wrap;
+	}
+	.db-search-wrap {
+		position: relative;
+		display: flex;
+		align-items: center;
+	}
+	.db-search-icon {
+		position: absolute;
+		left: 14px;
+		color: var(--grey);
+		pointer-events: none;
+	}
+	.db-search {
+		width: 240px;
+		padding: 11px 14px 11px 40px;
+		background: var(--surface);
+		border: 1px solid var(--border-mid);
+		color: #ffffff;
+		font-family: var(--font-body);
+		font-size: 15px;
+		outline: none;
+		transition: border-color 0.2s, background 0.2s;
+	}
+	.db-search::placeholder {
+		color: var(--grey);
+	}
+	.db-search:focus {
+		border-color: var(--red);
+		background: var(--surface2);
+	}
+	.db-csv-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 11px 20px;
+		background: transparent;
+		border: 1px solid var(--border-mid);
+		color: var(--grey-light);
+		font-family: var(--font-cond);
+		font-size: 15px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		cursor: pointer;
+		transition: border-color 0.2s, color 0.2s, background 0.2s;
+		white-space: nowrap;
+	}
+	.db-csv-btn:hover {
+		border-color: var(--red);
+		color: #ffffff;
+		background: rgba(232, 0, 45, 0.12);
+	}
+
+	/* ════════════════ TABS BAR ════════════════ */
+	.db-tabs-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		flex-wrap: wrap;
+		margin-bottom: 18px;
+	}
+	.db-tabs {
+		display: inline-flex;
+		flex-wrap: wrap;
+		border: 1px solid var(--border-mid);
+		background: var(--surface);
+	}
+	.db-tab {
+		background: transparent;
+		border: none;
+		border-right: 1px solid var(--border);
+		color: var(--grey-mid);
+		font-family: var(--font-cond);
+		font-size: 16px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		padding: 11px 20px;
+		cursor: pointer;
+		transition: background 0.2s, color 0.2s;
+		white-space: nowrap;
+	}
+	.db-tab:last-child {
+		border-right: none;
+	}
+	.db-tab:hover {
+		color: #ffffff;
+		background: rgba(255, 255, 255, 0.04);
+	}
+	.db-tab.is-active {
+		background: var(--red);
+		color: #ffffff;
+	}
+	.db-count {
+		font-family: var(--font-cond);
+		font-size: 15px;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--grey);
+	}
+
+	/* ════════════════ TABLE ════════════════ */
+	.db-table-shell {
+		border: 1px solid var(--border);
+		border-top: 3px solid var(--red);
+		background: var(--surface);
+		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+	}
+	.db-table-scroll {
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+	}
+	.db-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-variant-numeric: tabular-nums;
+	}
+	.db-table thead th {
+		background: #0d0d11;
+		border-bottom: 1px solid var(--border-mid);
+		padding: 0;
+		text-align: center;
+		white-space: nowrap;
+	}
+	.db-table thead th.col-pos {
+		width: 48px;
+		text-align: center;
+		padding: 16px 6px;
+		font-family: var(--font-cond);
+		font-size: clamp(16px, 1.15vw, 20px);
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		color: var(--grey);
+	}
+	.db-table thead th.col-driver {
+		text-align: left;
+		min-width: 210px;
+	}
+	.db-table thead th.col-center {
+		text-align: center;
+	}
+	.sort-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 3px;
+		width: 100%;
+		padding: 17px clamp(5px, 0.7vw, 12px);
+		background: transparent;
+		border: none;
+		color: var(--grey-light);
+		font-family: var(--font-cond);
+		font-size: clamp(16px, 1.15vw, 20px);
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		text-align: center;
+		cursor: pointer;
+		transition: color 0.15s, background 0.15s;
+		white-space: nowrap;
+	}
+	.col-driver .sort-btn {
+		justify-content: flex-start;
+		text-align: left;
+		padding-left: 14px;
+	}
+	.sort-btn:hover {
+		color: #ffffff;
+		background: rgba(255, 255, 255, 0.04);
+	}
+	.sort-btn.is-sorted {
+		color: var(--red);
+	}
+	.sort-arrow::after {
+		content: "↕";
+		font-size: 10px;
+		opacity: 0.35;
+	}
+	.sort-btn.is-sorted.is-desc .sort-arrow::after {
+		content: "▼";
+		opacity: 1;
+	}
+	.sort-btn.is-sorted.is-asc .sort-arrow::after {
+		content: "▲";
+		opacity: 1;
+	}
+
+	.db-table :global(tbody tr) {
+		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+		transition: background 0.15s;
+	}
+	.db-table :global(tbody tr:last-child) {
+		border-bottom: none;
+	}
+	.db-table :global(tbody tr:hover) {
+		background: rgba(255, 255, 255, 0.035);
+	}
+	.db-table :global(tbody tr.row-p1) {
+		background: linear-gradient(90deg, rgba(232, 0, 45, 0.13), transparent 45%);
+	}
+	.db-table :global(tbody tr.row-p2) {
+		background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), transparent 45%);
+	}
+	.db-table :global(tbody tr.row-p3) {
+		background: linear-gradient(90deg, rgba(196, 152, 38, 0.09), transparent 45%);
+	}
+	.db-table :global(tbody td) {
+		padding: 16px clamp(5px, 0.7vw, 12px);
+		font-family: var(--font-cond);
+		font-size: clamp(21px, 1.4vw, 26px);
+		font-weight: 600;
+		color: var(--grey-light);
+		white-space: nowrap;
+	}
+	.db-table :global(tbody td.col-pos) {
+		text-align: center;
+		font-family: var(--font-display);
+		font-size: clamp(26px, 1.7vw, 31px);
+		line-height: 1;
+		color: var(--grey);
+		padding: 16px 6px;
+	}
+	.db-table :global(tbody tr.row-p1 td.col-pos) { color: var(--red); }
+	.db-table :global(tbody tr.row-p2 td.col-pos) { color: #d8d8de; }
+	.db-table :global(tbody tr.row-p3 td.col-pos) { color: var(--gold); }
+
+	.db-table :global(tbody td.col-driver) {
+		text-align: left;
+		padding-left: 14px;
+	}
+	.db-table :global(.driver-cell) {
+		display: inline-flex;
+		align-items: center;
+		gap: 12px;
+	}
+	.db-table :global(.driver-flag) {
+		width: 30px;
+		height: 21px;
+		object-fit: cover;
+		border-radius: 2px;
+		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+		flex-shrink: 0;
+	}
+	.db-table :global(.driver-flag-placeholder) {
+		display: inline-block;
+		width: 30px;
+		height: 21px;
+		flex-shrink: 0;
+	}
+	.db-table :global(.driver-name) {
+		font-family: var(--font-cond);
+		font-size: clamp(22px, 1.5vw, 27px);
+		font-weight: 700;
+		letter-spacing: 0.02em;
+		color: #ffffff;
+	}
+	.db-table :global(tbody td.col-num) {
+		text-align: center;
+	}
+	.db-table :global(tbody td.col-center) {
+		text-align: center;
+	}
+	.db-table :global(.sr-badge) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 40px;
+		height: 34px;
+		padding: 0 10px;
+		border-radius: 4px;
+		font-family: var(--font-cond);
+		font-size: 20px;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		border: 1px solid transparent;
+	}
+	.db-table :global(.sr-a) {
+		color: #4ade80;
+		background: rgba(34, 197, 94, 0.14);
+		border-color: rgba(34, 197, 94, 0.45);
+	}
+	.db-table :global(.sr-b) {
+		color: #60a5fa;
+		background: rgba(59, 130, 246, 0.14);
+		border-color: rgba(59, 130, 246, 0.45);
+	}
+	.db-table :global(.sr-c) {
+		color: #facc15;
+		background: rgba(250, 204, 21, 0.14);
+		border-color: rgba(250, 204, 21, 0.45);
+	}
+	.db-table :global(.sr-d) {
+		color: #f87171;
+		background: rgba(239, 68, 68, 0.14);
+		border-color: rgba(239, 68, 68, 0.45);
+	}
+	.db-table :global(.sr-na) {
+		color: var(--grey);
+		background: rgba(255, 255, 255, 0.04);
+		border-color: rgba(255, 255, 255, 0.1);
+	}
+	.db-table :global(tbody td.col-pts) {
+		font-family: var(--font-display);
+		font-size: clamp(27px, 1.8vw, 33px);
+		line-height: 1;
+		color: #ffffff;
+		letter-spacing: 0.03em;
+	}
+
+	.db-empty {
+		padding: 48px 24px;
+		text-align: center;
+		font-family: var(--font-cond);
+		font-size: 20px;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--grey);
+	}
+	.db-footnote {
+		margin-top: 22px;
+		font-size: 18px;
+		color: #c8c8d2;
+		line-height: 1.55;
+	}
+
+	/* ════════════════ FOOTER ════════════════ */
+	.footer {
+		border-top: 1px solid var(--border);
+		padding: 36px 0;
+		background: var(--bg);
+	}
+	.footer-inner {
+		max-width: 1760px;
+		margin: 0 auto;
+		padding: 0 28px;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 16px;
+		flex-wrap: wrap;
+	}
+	.footer-brand {
+		font-family: var(--font-display);
+		font-size: 28px;
+		letter-spacing: 0.08em;
+		color: #ffffff;
+	}
+	.footer-brand span {
+		color: var(--red);
+	}
+	.footer-meta {
+		font-family: var(--font-cond);
+		font-size: 15px;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--grey);
+	}
+
+	@media (max-width: 900px) {
+		.nav {
+			backdrop-filter: none;
+			-webkit-backdrop-filter: none;
+			background: rgba(8, 8, 9, 0.98);
+		}
+		.mobile-toggle {
+			display: block;
+		}
+		.nav-links {
+			position: fixed;
+			inset: 0;
+			background: rgba(8, 8, 9, 0.98);
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			gap: 32px;
+			transform: translateY(-100%);
+			transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.4s;
+			z-index: 150;
+			opacity: 0;
+			pointer-events: none;
+		}
+		.nav-links.is-open {
+			transform: translateY(0);
+			opacity: 1;
+			pointer-events: auto;
+		}
+		.nav-links > .nav-link:first-child,
+		.nav-utils {
+			margin-left: 0;
+		}
+		.nav-links a {
+			font-size: 24px;
+		}
+		.db-wrap,
+		.footer-inner {
+			padding: 0 20px;
+		}
+		.db-page {
+			padding: 112px 0 72px;
+		}
+		.db-search {
+			width: 100%;
+		}
+		.db-actions {
+			width: 100%;
+		}
+		.db-search-wrap {
+			flex: 1;
+		}
+		.db-table th.col-driver,
+		.db-table :global(td.col-driver) {
+			position: sticky;
+			left: 0;
+			background: #0f0f14;
+			z-index: 2;
+			box-shadow: 6px 0 12px rgba(0, 0, 0, 0.35);
+		}
+		.db-table thead th.col-driver {
+			background: #0d0d11;
+			z-index: 3;
+		}
+	}
+</style>
+
+<script>
+	interface DriverRow {
+		guid: string;
+		name: string;
+		countryCode: string | null;
+		starts: number;
+		wins: number;
+		sprintWins: number;
+		podiums: number;
+		top5s: number;
+		poles: number;
+		fastestLaps: number;
+		points: number;
+		avgFinish: number | null;
+		avgQuali: number | null;
+		collisions: number;
+		collisionsPerRace: number;
+		safetyRating: "A" | "B" | "C" | "D" | "/";
+		safetyScore: number | null;
+	}
+
+	interface SeasonBucket {
+		slug: string;
+		label: string;
+		name: string;
+		eventCount: number;
+		drivers: DriverRow[];
+	}
+
+	interface Payload {
+		allTime: DriverRow[];
+		seasons: SeasonBucket[];
+	}
+
+	// Mobile menu toggle
+	const mobileToggle = document.querySelector<HTMLButtonElement>(".mobile-toggle");
+	const navLinks = document.querySelector<HTMLElement>(".nav-links");
+	if (mobileToggle && navLinks) {
+		mobileToggle.addEventListener("click", () => {
+			const open = mobileToggle.getAttribute("aria-expanded") === "true";
+			mobileToggle.setAttribute("aria-expanded", String(!open));
+			navLinks.classList.toggle("is-open", !open);
+		});
+		navLinks.querySelectorAll("a").forEach((a) => {
+			a.addEventListener("click", () => {
+				mobileToggle.setAttribute("aria-expanded", "false");
+				navLinks.classList.remove("is-open");
+			});
+		});
+	}
+
+	const rawEl = document.getElementById("driversDbData");
+	const data: Payload = rawEl?.textContent ? JSON.parse(rawEl.textContent) : { allTime: [], seasons: [] };
+
+	let activeSeason = "all";
+	let sortKey: keyof DriverRow = "points";
+	let sortDir: "asc" | "desc" = "desc";
+	let searchQuery = "";
+
+	const tbody = document.getElementById("driversTableBody") as HTMLTableSectionElement | null;
+	const emptyEl = document.getElementById("driversEmptyState") as HTMLElement | null;
+	const countEl = document.getElementById("driverCountLabel") as HTMLElement | null;
+	const searchInput = document.getElementById("driverSearch") as HTMLInputElement | null;
+	const csvBtn = document.getElementById("downloadCsvBtn") as HTMLButtonElement | null;
+	const tabButtons = Array.from(document.querySelectorAll<HTMLButtonElement>(".db-tab"));
+	const sortButtons = Array.from(document.querySelectorAll<HTMLButtonElement>(".sort-btn"));
+
+	const escapeHtml = (s: string) =>
+		s
+			.replace(/&/g, "&amp;")
+			.replace(/</g, "&lt;")
+			.replace(/>/g, "&gt;")
+			.replace(/"/g, "&quot;");
+
+	const fmtPts = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+	const fmtNum = (n: number | null) => (n === null ? "—" : String(n));
+	const ratingRank: Record<string, number> = { A: 4, B: 3, C: 2, D: 1 };
+	const ratingClass = (r: string) =>
+		r === "A" ? "sr-a" : r === "B" ? "sr-b" : r === "C" ? "sr-c" : r === "D" ? "sr-d" : "sr-na";
+
+	function getActiveRows(): DriverRow[] {
+		const base =
+			activeSeason === "all"
+				? data.allTime
+				: (data.seasons.find((s) => s.slug === activeSeason)?.drivers ?? []);
+
+		const q = searchQuery.trim().toLowerCase();
+		const filtered = q ? base.filter((d) => d.name.toLowerCase().includes(q)) : [...base];
+
+		filtered.sort((a, b) => {
+			if (sortKey === "name") {
+				const cmp = a.name.localeCompare(b.name);
+				return sortDir === "asc" ? cmp : -cmp;
+			}
+			if (sortKey === "safetyRating") {
+				const av = ratingRank[a.safetyRating] ?? null;
+				const bv = ratingRank[b.safetyRating] ?? null;
+				if (av === null && bv === null) return 0;
+				if (av === null) return 1;
+				if (bv === null) return -1;
+				if (av !== bv) return sortDir === "asc" ? av - bv : bv - av;
+				const as = a.safetyScore ?? -1;
+				const bs = b.safetyScore ?? -1;
+				if (as !== bs) return sortDir === "asc" ? as - bs : bs - as;
+				return b.points - a.points;
+			}
+			const av = a[sortKey] as number | null;
+			const bv = b[sortKey] as number | null;
+			// Always push nulls ("—") to the bottom
+			if (av === null && bv === null) return 0;
+			if (av === null) return 1;
+			if (bv === null) return -1;
+			if (av !== bv) return sortDir === "asc" ? av - bv : bv - av;
+			// Secondary tie-breakers
+			return b.points - a.points || b.wins - a.wins || a.name.localeCompare(b.name);
+		});
+
+		return filtered;
+	}
+
+	function renderTable() {
+		if (!tbody) return;
+		const rows = getActiveRows();
+
+		if (countEl) {
+			countEl.textContent = `Showing ${rows.length} driver${rows.length === 1 ? "" : "s"}`;
+		}
+
+		if (rows.length === 0) {
+			tbody.innerHTML = "";
+			if (emptyEl) emptyEl.hidden = false;
+			return;
+		}
+		if (emptyEl) emptyEl.hidden = true;
+
+		const highlightMedals = sortKey === "points" && sortDir === "desc" && !searchQuery.trim();
+
+		tbody.innerHTML = rows
+			.map((d, idx) => {
+				const medalClass = highlightMedals && idx < 3 ? `row-p${idx + 1}` : "";
+				const flagHtml = d.countryCode
+					? `<img class="driver-flag" src="https://flagcdn.com/w40/${escapeHtml(d.countryCode)}.png" alt="" loading="lazy" decoding="async" />`
+					: `<span class="driver-flag-placeholder" aria-hidden="true"></span>`;
+				return `<tr class="${medalClass}">
+					<td class="col-pos">${String(idx + 1).padStart(2, "0")}</td>
+					<td class="col-driver"><span class="driver-cell">${flagHtml}<span class="driver-name">${escapeHtml(d.name)}</span></span></td>
+					<td class="col-num">${d.starts}</td>
+					<td class="col-num">${d.wins}</td>
+					<td class="col-num">${d.sprintWins}</td>
+					<td class="col-num">${d.podiums}</td>
+					<td class="col-num">${d.top5s}</td>
+					<td class="col-num">${d.poles}</td>
+					<td class="col-num">${d.fastestLaps}</td>
+					<td class="col-num col-pts">${fmtPts(d.points)}</td>
+					<td class="col-num">${fmtNum(d.avgFinish)}</td>
+					<td class="col-num">${fmtNum(d.avgQuali)}</td>
+					<td class="col-center"><span class="sr-badge ${ratingClass(d.safetyRating)}" title="${d.safetyScore !== null ? `Safety Score: ${d.safetyScore.toFixed(1)}` : "Minimum 5 GPs required"}">${escapeHtml(d.safetyRating)}</span></td>
+				</tr>`;
+			})
+			.join("");
+	}
+
+	tabButtons.forEach((btn) => {
+		btn.addEventListener("click", () => {
+			activeSeason = btn.dataset.season ?? "all";
+			sortKey = "points";
+			sortDir = "desc";
+			tabButtons.forEach((b) => {
+				const active = b === btn;
+				b.classList.toggle("is-active", active);
+				b.setAttribute("aria-selected", String(active));
+			});
+			sortButtons.forEach((b) => {
+				b.classList.remove("is-sorted", "is-asc", "is-desc");
+				if (b.dataset.sort === "points") {
+					b.classList.add("is-sorted", "is-desc");
+				}
+			});
+			renderTable();
+		});
+	});
+
+	sortButtons.forEach((btn) => {
+		btn.addEventListener("click", () => {
+			const key = btn.dataset.sort as keyof DriverRow;
+			const defDir = (btn.dataset.dirDefault as "asc" | "desc") || "desc";
+			if (sortKey === key) {
+				sortDir = sortDir === "desc" ? "asc" : "desc";
+			} else {
+				sortKey = key;
+				sortDir = defDir;
+			}
+			sortButtons.forEach((b) => {
+				b.classList.remove("is-sorted", "is-asc", "is-desc");
+				if (b === btn) {
+					b.classList.add("is-sorted", sortDir === "asc" ? "is-asc" : "is-desc");
+				}
+			});
+			renderTable();
+		});
+	});
+
+	if (searchInput) {
+		searchInput.addEventListener("input", () => {
+			searchQuery = searchInput.value;
+			renderTable();
+		});
+	}
+
+	if (csvBtn) {
+		csvBtn.addEventListener("click", () => {
+			const rows = getActiveRows();
+			const headers = [
+				"Driver",
+				"GPs",
+				"Wins",
+				"Sprint Wins",
+				"Podiums",
+				"Top 5s",
+				"Poles",
+				"Fastest Laps",
+				"Points",
+				"AVG Finish",
+				"AVG Quali",
+				"Safety Rating",
+			];
+			const csvCell = (val: string | number) => {
+				const str = String(val);
+				return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+			};
+			const lines = [
+				headers.join(","),
+				...rows.map((d) =>
+					[
+						d.name,
+						d.starts,
+						d.wins,
+						d.sprintWins,
+						d.podiums,
+						d.top5s,
+						d.poles,
+						d.fastestLaps,
+						fmtPts(d.points),
+						d.avgFinish ?? "-",
+						d.avgQuali ?? "-",
+						d.safetyRating,
+					]
+						.map(csvCell)
+						.join(",")
+				),
+			];
+			const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement("a");
+			a.href = url;
+			a.download = `reborn-racing-drivers-${activeSeason}.csv`;
+			a.click();
+			URL.revokeObjectURL(url);
+		});
+	}
+</script>

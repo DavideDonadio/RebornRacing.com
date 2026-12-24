@@ -555,12 +555,16 @@ const carFeatures = [
 						Synced directly with our Assetto Corsa Server Manager.
 					</p>
 				</div>
-				<div class="standings-controls">
-					<div class="standings-tabs" role="tablist" aria-label="Standings view">
-						<button type="button" class="standings-tab is-active" data-tab="drivers" role="tab" aria-selected="true">Drivers</button>
-						<button type="button" class="standings-tab" data-tab="teams" role="tab" aria-selected="false">Teams</button>
-					</div>
-					<a href={currentChampUrl} target="_blank" rel="noopener noreferrer" class="btn-ghost standings-full-link">Full Table ↗</a>
+			</div>
+
+			<div class="standings-bar reveal">
+				<div class="standings-tabs" role="tablist" aria-label="Standings view">
+					<button type="button" class="standings-tab is-active" data-tab="drivers" role="tab" aria-selected="true">Drivers</button>
+					<button type="button" class="standings-tab" data-tab="teams" role="tab" aria-selected="false">Teams</button>
+				</div>
+				<div class="standings-links">
+					<a href="/drivers" class="standings-action-btn standings-action-btn--primary">Drivers Database →</a>
+					<a href={currentChampUrl} target="_blank" rel="noopener noreferrer" class="standings-action-btn">Full Table ↗</a>
 				</div>
 			</div>
 
@@ -1886,21 +1890,25 @@ const carFeatures = [
 		z-index: 1;
 	}
 	.standings-head {
-		display: flex;
-		justify-content: space-between;
-		align-items: flex-end;
-		gap: 28px;
-		margin-bottom: 44px;
-		flex-wrap: wrap;
+		margin-bottom: 28px;
 	}
 	.standings-sub {
 		margin-top: 10px;
 	}
-	.standings-controls {
+	.standings-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		flex-wrap: wrap;
+		margin-bottom: 20px;
+	}
+	.standings-links {
 		display: flex;
 		align-items: center;
 		gap: 12px;
 		flex-wrap: wrap;
+		margin-left: auto;
 	}
 	.standings-tabs {
 		display: inline-flex;
@@ -1908,25 +1916,61 @@ const carFeatures = [
 		background: var(--bg);
 	}
 	.standings-tab {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		height: 46px;
 		background: transparent;
 		border: none;
-		color: var(--grey-mid);
+		color: var(--grey-light);
 		font-family: var(--font-cond);
 		font-size: 16px;
 		font-weight: 700;
 		letter-spacing: 0.16em;
 		text-transform: uppercase;
-		padding: 12px 24px;
+		padding: 0 24px;
 		cursor: pointer;
 		transition: background 0.2s, color 0.2s;
+	}
+	.standings-tab:hover {
+		color: #ffffff;
+		background: rgba(255, 255, 255, 0.04);
 	}
 	.standings-tab.is-active {
 		background: var(--red);
 		color: #ffffff;
 	}
-	.standings-full-link {
-		padding: 12px 24px;
+	.standings-action-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		height: 48px;
+		background: var(--bg);
+		border: 1px solid var(--border-mid);
+		color: var(--grey-light);
+		font-family: var(--font-cond);
 		font-size: 16px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		padding: 0 24px;
+		white-space: nowrap;
+		transition: background 0.2s, border-color 0.2s, color 0.2s;
+	}
+	.standings-action-btn:hover {
+		border-color: var(--red);
+		color: #ffffff;
+		background: rgba(232, 0, 45, 0.12);
+	}
+	.standings-action-btn--primary {
+		background: #ffffff;
+		border-color: #ffffff;
+		color: #080809;
+	}
+	.standings-action-btn--primary:hover {
+		background: var(--red);
+		border-color: var(--red);
+		color: #ffffff;
 	}
 	.standings-panel {
 		display: none;

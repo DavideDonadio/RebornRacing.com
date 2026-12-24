@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [master]
+  schedule:
+    # Auto-sync fresh ACSM standings & Drivers Database every 6 hours
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 permissions:
