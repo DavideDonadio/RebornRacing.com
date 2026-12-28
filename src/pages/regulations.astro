@@ -1,0 +1,2050 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ServerStatus from "../components/ServerStatus.astro";
+
+const tocSections = [
+	{
+		id: "quick-word",
+		label: "A Quick Word First",
+		articles: [],
+	},
+	{
+		id: "section-1",
+		label: "Section 1 · General Information",
+		articles: [
+			{ num: 1, title: "Joining the championship" },
+			{ num: 2, title: "Cheating and Fair Play" },
+			{ num: 3, title: "Terms of Participation" },
+			{ num: 4, title: "Round Schedule" },
+			{ num: 5, title: "Points System" },
+			{ num: 6, title: "Assists and damage" },
+			{ num: 7, title: "Teams" },
+			{ num: 8, title: "Event Eligibility" },
+			{ num: 9, title: "Driver Practice" },
+			{ num: 10, title: "Drop Round" },
+			{ num: 11, title: "WDC and WCC" },
+			{ num: 12, title: "Dead Heat" },
+			{ num: 13, title: "Discord Server Nickname" },
+		],
+	},
+	{
+		id: "section-2",
+		label: "Section 2 · Game Related Issues",
+		articles: [{ num: 14, title: "Drivers Disconnections" }],
+	},
+	{
+		id: "section-3",
+		label: "Section 3 · Qualifying",
+		articles: [
+			{ num: 15, title: "Slipstream / Tow" },
+			{ num: 16, title: "Impeding" },
+			{ num: 17, title: "Teleporting and Returning to Pits" },
+		],
+	},
+	{
+		id: "section-4",
+		label: "Section 4 · Race and Sprint",
+		articles: [
+			{ num: 18, title: "Starting grid" },
+			{ num: 19, title: "Pit Stops, Tyres and Refuelling" },
+			{ num: 20, title: "Blue flags" },
+			{ num: 21, title: "Safety Car" },
+		],
+	},
+	{
+		id: "section-5",
+		label: "Section 5 · Driving Standards",
+		articles: [
+			{ num: 22, title: "General Principles" },
+			{ num: 23, title: "Racing Room" },
+			{ num: 24, title: "Overtaking" },
+			{ num: 25, title: "Defending" },
+			{ num: 26, title: "Unsporting assistance" },
+			{ num: 27, title: "Rejoining the track" },
+		],
+	},
+	{
+		id: "section-6",
+		label: "Section 6 · Penalties and Stewarding",
+		articles: [
+			{ num: 28, title: "Reporting incidents" },
+			{ num: 29, title: "Lag / Connection Issues" },
+			{ num: 30, title: "Cooperating with the Officials" },
+			{ num: 31, title: "Penalties" },
+			{ num: 32, title: "Drivers Super Licence" },
+		],
+	},
+];
+
+const mainRacePoints = [
+	{ pos: 1, pts: 25 },
+	{ pos: 2, pts: 18 },
+	{ pos: 3, pts: 15 },
+	{ pos: 4, pts: 12 },
+	{ pos: 5, pts: 10 },
+	{ pos: 6, pts: 8 },
+	{ pos: 7, pts: 6 },
+	{ pos: 8, pts: 4 },
+	{ pos: 9, pts: 2 },
+	{ pos: 10, pts: 1 },
+];
+
+const sprintRacePoints = [
+	{ pos: 1, pts: 13 },
+	{ pos: 2, pts: 10 },
+	{ pos: 3, pts: 8 },
+	{ pos: 4, pts: 7 },
+	{ pos: 5, pts: 6 },
+	{ pos: 6, pts: 5 },
+	{ pos: 7, pts: 4 },
+	{ pos: 8, pts: 3 },
+	{ pos: 9, pts: 2 },
+	{ pos: 10, pts: 1 },
+];
+
+const standardPenalties = [
+	{ incident: "Forcing another driver off the track", penalty: "5 seconds", severity: "s5" },
+	{ incident: "Causing a collision", penalty: "5 seconds", severity: "s5" },
+	{ incident: "Unsafe track rejoin", penalty: "10 seconds", severity: "s10" },
+	{ incident: "Unsafe track rejoin which causes a collision", penalty: "20 seconds", severity: "s20" },
+	{ incident: "Unsporting assistance", penalty: "Disqualification", severity: "dq" },
+	{ incident: "Weaving on straights", penalty: "5 seconds", severity: "s5" },
+	{ incident: "Moving under braking", penalty: "5 seconds", severity: "s5" },
+	{ incident: "Unsafe pit entry or exit", penalty: "5 seconds", severity: "s5" },
+	{ incident: "Leaving the track and gaining an advantage", penalty: "5 seconds", severity: "s5" },
+	{ incident: "Impeding", penalty: "5 seconds", severity: "s5" },
+	{ incident: "Blue flags not respected", penalty: "5 seconds", severity: "s5" },
+	{ incident: "SC restart - overtake before the finishing line", penalty: "10 seconds", severity: "s10" },
+	{ incident: "Overtake under Safety Car period", penalty: "20 seconds", severity: "s20" },
+];
+
+const superLicencePoints = [
+	{ incident: "Forcing another driver off the track", points: 2, severity: "p2" },
+	{ incident: "Causing a collision", points: 2, severity: "p2" },
+	{ incident: "Unsafe track rejoin", points: 2, severity: "p2" },
+	{ incident: "Weaving on the straight (2 or more changes of direction)", points: 1, severity: "p1" },
+	{ incident: "Moving under braking", points: 2, severity: "p2" },
+	{ incident: "Unsafe track rejoin which causes a collision", points: 3, severity: "p3" },
+];
+---
+
+<Layout
+	title="Sporting Regulations · Reborn Racing"
+	description="Official Reborn Racing Sporting Regulations (Version 1.1) — Championship format, points system, driving standards, stewarding, penalties, and Super Licence rules."
+>
+	<!-- ══════════════════════════ NAV ══════════════════════════ -->
+	<nav class="nav">
+		<div class="nav-inner">
+			<a href="/" class="nav-brand">
+				<span class="nav-brand-name">
+					<span class="nav-brand-reborn">Reborn</span>
+					<span class="nav-brand-racing">Racing</span>
+				</span>
+			</a>
+			<button
+				class="mobile-toggle"
+				aria-label="Toggle Menu"
+				aria-expanded="false"
+			>
+				<span class="hamburger"></span>
+			</button>
+			<div class="nav-links">
+				<a href="/#about" class="nav-link">About Us</a>
+				<a href="/#car" class="nav-link">Car</a>
+				<a href="/#format" class="nav-link">Format</a>
+				<a href="/#calendar" class="nav-link">Calendar</a>
+				<a href="/#standings" class="nav-link">Standings</a>
+				<a href="/#hall-of-fame" class="nav-link">Hall of Fame</a>
+				<div class="nav-utils">
+					<ServerStatus />
+					<a
+						href="https://rebornracing.com/discord"
+						class="nav-discord"
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label="Join Discord"
+						title="Join Discord"
+					>
+						<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+							<path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+						</svg>
+					</a>
+				</div>
+			</div>
+		</div>
+	</nav>
+
+	<!-- ══════════════════════════ MAIN ══════════════════════════ -->
+	<main class="reg-page">
+		<div class="reg-wrap">
+			<header class="reg-head">
+				<div class="reg-head-left">
+					<p class="label">Official Rulebook · Assetto Corsa</p>
+					<h1 class="reg-title">Sporting <span>Regulations</span></h1>
+					<div class="reg-meta">
+						<span class="reg-meta-pill reg-meta-pill--version">Version 1.1</span>
+						<span class="reg-meta-pill">December 24, 2026</span>
+						<span class="reg-meta-pill">6 Sections · 32 Articles</span>
+						<span class="reg-meta-pill reg-meta-pill--cyan">
+							<span class="cyan-dot" aria-hidden="true"></span>
+							Cyan = Updated in v1.1
+						</span>
+					</div>
+				</div>
+
+				<div class="reg-actions">
+					<div class="reg-search-wrap">
+						<svg class="reg-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+							<circle cx="11" cy="11" r="8"></circle>
+							<path d="m21 21-4.3-4.3"></path>
+						</svg>
+						<input
+							type="search"
+							id="regSearch"
+							class="reg-search"
+							placeholder="Search regulations..."
+							autocomplete="off"
+							aria-label="Search regulations"
+						/>
+					</div>
+					<button type="button" id="printRegBtn" class="reg-print-btn">
+						Print / PDF
+					</button>
+				</div>
+			</header>
+
+			<!-- Mobile Collapsible TOC -->
+			<details class="toc-mobile">
+				<summary>Table of Contents</summary>
+				<div class="toc-mobile-body">
+					{tocSections.map((sec) => (
+						<div class="toc-group">
+							<a href={`#${sec.id}`} class="toc-section-link">{sec.label}</a>
+							{sec.articles.length > 0 && (
+								<ul class="toc-list">
+									{sec.articles.map((art) => (
+										<li>
+											<a href={`#art-${art.num}`} class="toc-art-link">
+												<span class="toc-art-num">{String(art.num).padStart(2, "0")}</span>
+												<span>{art.title}</span>
+											</a>
+										</li>
+									))}
+								</ul>
+							)}
+						</div>
+					))}
+				</div>
+			</details>
+
+			<div class="reg-layout">
+				<!-- Desktop Sticky TOC -->
+				<aside class="reg-sidebar" aria-label="Table of contents">
+					<div class="toc-card">
+						<p class="toc-title">Table of Contents</p>
+						<nav class="toc-nav" id="tocNav">
+							{tocSections.map((sec) => (
+								<div class="toc-group">
+									<a href={`#${sec.id}`} class="toc-section-link" data-target={sec.id}>
+										{sec.label}
+									</a>
+									{sec.articles.length > 0 && (
+										<ul class="toc-list">
+											{sec.articles.map((art) => (
+												<li>
+													<a href={`#art-${art.num}`} class="toc-art-link" data-target={`art-${art.num}`}>
+														<span class="toc-art-num">{String(art.num).padStart(2, "0")}</span>
+														<span>{art.title}</span>
+													</a>
+												</li>
+											))}
+										</ul>
+									)}
+								</div>
+							))}
+						</nav>
+					</div>
+				</aside>
+
+				<!-- Document Content -->
+				<div class="reg-content" id="regContent">
+					<div class="reg-search-empty" id="regSearchEmpty" hidden>
+						No articles match your search.
+					</div>
+
+					<!-- Disclaimer -->
+					<div class="reg-disclaimer">
+						<strong>Disclaimer:</strong> Any unauthorised use or copy of this document is strictly prohibited. It is the intellectual property of its authors.
+					</div>
+
+					<!-- A Quick Word First -->
+					<section class="reg-section" id="quick-word">
+						<h2 class="reg-section-title">A Quick Word First</h2>
+						<div class="reg-intro-card">
+							<p>
+								Founded in May 2025, Reborn Racing is dedicated to delivering a competitive yet enjoyable sim racing experience on PC, welcoming drivers of all skill levels. The league hosts a seasonal championship open to anyone.
+							</p>
+							<p>The game we race on is <strong>Assetto Corsa</strong>.</p>
+							<p>
+								Each championship round features a single qualifying session, a Main Race and a reverse grid Sprint Race. You can find more about the schedule in <a href="#art-4" class="inline-ref">Section 1 - Point 4</a>.
+							</p>
+							<p class="reg-staff-heading">The Staff of Reborn Racing is made of:</p>
+							<ul class="reg-staff-list">
+								<li>
+									<span class="role-badge role-badge--admin">Administrators</span>
+									<span>Responsible for overseeing the entire operation of Reborn Racing, managing the league structure and enforcing high-level decisions.</span>
+								</li>
+								<li>
+									<span class="role-badge role-badge--mod">Moderators</span>
+									<span>They maintain order in the channels, provide support and help organise events.</span>
+								</li>
+								<li>
+									<span class="role-badge role-badge--fia">FIA Officials</span>
+									<span>They review on-track incidents, reports and enforce the Sporting Regulations.</span>
+								</li>
+							</ul>
+							<p class="reg-mod-note">
+								The Staff reserves the right to modify this document at any given time. Recently modified/added parts will be <span class="v11-mark">highlighted in cyan</span>.
+							</p>
+						</div>
+					</section>
+
+					<!-- SECTION 1 -->
+					<section class="reg-section" id="section-1">
+						<p class="reg-section-kicker">Section 1</p>
+						<h2 class="reg-section-title">General Information</h2>
+
+						<article class="reg-article" id="art-1">
+							<div class="reg-article-head">
+								<span class="reg-article-num">01</span>
+								<h3>Joining the championship</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-1" title="Copy link to Article 1" aria-label="Copy link to Article 1">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>Any PC driver can sign up and race. Drivers looking to join the championship must sign up using the link found in the <code>#register</code> Discord channel or by sending a private message to an Administrator.</li>
+								<li>When signing up each driver must specify their Discord username, their racing name and their team name if they intend to race in a team.</li>
+								<li>If two drivers want to participate in the same team as teammates they just need to insert exactly the same team name during the registration process or communicate it to an Administrator.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-2">
+							<div class="reg-article-head">
+								<span class="reg-article-num">02</span>
+								<h3>Cheating and Fair Play</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-2" title="Copy link to Article 2" aria-label="Copy link to Article 2">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>Cheating in any form is strictly forbidden. This includes, but is not limited to, the use of unauthorised software, hardware modifications, or exploiting glitches/bugs in the simulator.</li>
+								<li>Any attempt to manipulate car files, lap times, race results or gain an unfair advantage over other competitors will be considered a final violation.</li>
+								<li>Drivers found guilty of cheating will face immediate disqualification from the event and will be permanently banned from the championship and the community.</li>
+								<li>All competitors are expected to uphold the principles of fair play and sportsmanship at all times.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-3">
+							<div class="reg-article-head">
+								<span class="reg-article-num">03</span>
+								<h3>Terms of Participation</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-3" title="Copy link to Article 3" aria-label="Copy link to Article 3">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>
+									By signing up to the championship, drivers agree to:
+									<ol class="reg-ol-sub">
+										<li>Commit to the entirety of the season;</li>
+										<li>Comply with the current Season’s Regulations;</li>
+										<li>Remain on the Reborn Racing Discord server during the entirety of the season.</li>
+									</ol>
+								</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-4">
+							<div class="reg-article-head">
+								<span class="reg-article-num">04</span>
+								<h3>Round Schedule</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-4" title="Copy link to Article 4" aria-label="Copy link to Article 4">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>
+									Every championship event will be held on Monday, following the schedule below. All times refer to local time in Rome, Italy (<code>Europe/Rome</code>), including applicable daylight saving time changes.
+									<div class="reg-table-wrap">
+										<table class="reg-table">
+											<thead>
+												<tr>
+													<th>Session</th>
+													<th>Duration</th>
+													<th>Scheduled time</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td>Mandatory Drivers Briefing</td>
+													<td>5 minutes</td>
+													<td class="reg-mono">20:55–21:00</td>
+												</tr>
+												<tr>
+													<td>Qualifying</td>
+													<td>5–7 minutes</td>
+													<td class="reg-mono">21:00–21:10</td>
+												</tr>
+												<tr class="is-highlight">
+													<td>Feature Race</td>
+													<td>45 minutes</td>
+													<td class="reg-mono">21:15–22:00</td>
+												</tr>
+												<tr>
+													<td>Sprint Race (Top-8 Inverse Grid)</td>
+													<td>22.5 minutes</td>
+													<td class="reg-mono">22:05–22:30</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</li>
+								<li>The schedule is indicative and Staff may adjust session times when necessary. The event normally concludes at approximately 22:30, allowing for session transitions and post-race procedures.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-5">
+							<div class="reg-article-head">
+								<span class="reg-article-num">05</span>
+								<h3>Points System</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-5" title="Copy link to Article 5" aria-label="Copy link to Article 5">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>
+									Points will be awarded as follows for the Main Race:
+									<div class="reg-table-wrap">
+										<table class="reg-table reg-table--points">
+											<thead>
+												<tr>
+													<th>Position</th>
+													{mainRacePoints.map((r) => <th>{r.pos}</th>)}
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td class="pts-row-label">Points</td>
+													{mainRacePoints.map((r) => <td class="pts-val">{r.pts}</td>)}
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</li>
+								<li>
+									Points will be awarded as follows for the Sprint Race:
+									<div class="reg-table-wrap">
+										<table class="reg-table reg-table--points">
+											<thead>
+												<tr>
+													<th>Position</th>
+													{sprintRacePoints.map((r) => <th>{r.pos}</th>)}
+												</tr>
+											</thead>
+											<tbody>
+												<tr>
+													<td class="pts-row-label">Points</td>
+													{sprintRacePoints.map((r) => <td class="pts-val">{r.pts}</td>)}
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</li>
+								<li>One extra point is awarded for the fastest lap in the Main Race and one extra point for the fastest lap in the Sprint Race.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-6">
+							<div class="reg-article-head">
+								<span class="reg-article-num">06</span>
+								<h3>Assists and damage</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-6" title="Copy link to Article 6" aria-label="Copy link to Article 6">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>ABS and Traction Control are car dependent, Stability Control is <strong>OFF</strong> and Auto Clutch is <strong>ON</strong>.</li>
+								<li>Damage will be set to <strong>100%</strong> for every session.</li>
+								<li>The back-view mirror is <strong>FORCED ON</strong>.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-7">
+							<div class="reg-article-head">
+								<span class="reg-article-num">07</span>
+								<h3>Teams</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-7" title="Copy link to Article 7" aria-label="Copy link to Article 7">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>
+									A team may only have a maximum of three drivers, composed of two main drivers and one reserve driver. <span class="v11-mark">Only two drivers per team are allowed to participate in any given event, and WCC points are automatically attributed to the team based on whichever two drivers participate in the event, requiring no special advance notification.</span>
+								</li>
+								<li>If a driver pulls out of the championship, a new driver may take their seat under the same team name while keeping their constructors’ points tally.</li>
+								<li>WDC points always remain attributed to the driver who scored them. WCC points are attributed to the team under which they were scored and remain with that team regardless of any subsequent driver transfer.</li>
+								<li>Drivers without a teammate may be allowed to transfer to another team with an open seat upon requesting it to a Discord Administrator / Moderator by sending a private message.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-8">
+							<div class="reg-article-head">
+								<span class="reg-article-num">08</span>
+								<h3>Event Eligibility</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-8" title="Copy link to Article 8" aria-label="Copy link to Article 8">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>Prior to an event, an attendance poll will open in the <code>#signup</code> Discord channel. The poll will have 3 options: <strong>Accepted</strong>, <strong>Denied</strong> and <strong>Tentative</strong>. Drivers must submit their response no later than 24 hours before the scheduled start of the event.</li>
+								<li>Selecting “Accepted” is considered a commitment. Do not confirm days or weeks in advance and then withdraw on the day or hours before the event. Last-minute withdrawals are allowed only in the case of valid, unforeseen circumstances.</li>
+								<li>Select “Tentative” only if you genuinely intend to participate but are not yet certain due to personal or external reasons. Drivers who select Tentative must update their selection to Accepted or Denied at least 24 hours before the start of the event.</li>
+								<li>Failing to select an option is treated as a Denied response. Drivers are strongly discouraged from leaving the poll unanswered, as doing so makes attendance planning more difficult and will be considered as a lack of commitment to the championship.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-9">
+							<div class="reg-article-head">
+								<span class="reg-article-num">09</span>
+								<h3>Driver Practice</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-9" title="Copy link to Article 9" aria-label="Copy link to Article 9">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>Drivers are expected to practice on the server, which is online 24/7 with a free practice session for the upcoming event. This allows the Staff to assess drivers’ skill and pace in advance.</li>
+								<li>Staff and FIA Officials have the authority to intervene in practice sessions. Staff/FIA Officials may issue warnings, remove drivers from the server, impose further disciplinary action or exclude drivers whose conduct is potentially hazardous.</li>
+								<li>
+									Examples of conduct warranting intervention include, but are not limited to:
+									<ol class="reg-ol-sub">
+										<li>Deliberately obstructing other drivers;</li>
+										<li>Intentionally causing collisions;</li>
+										<li>Deliberately interfering with another driver's practice or qualifying preparation.</li>
+									</ol>
+								</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-10">
+							<div class="reg-article-head">
+								<span class="reg-article-num">10</span>
+								<h3>Drop Round</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-10" title="Copy link to Article 10" aria-label="Copy link to Article 10">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>The driver's lowest-scoring championship round is excluded from their World Drivers' Championship (WDC) total. For Drop Round purposes, a championship round's result includes points scored across both the Main Race and Sprint Race.</li>
+								<li>For the World Constructors' Championship (WCC), only the dropped driver's own points from that round are deducted. The deduction applies to the team the driver represented when those points were earned. Points scored by other members of that team in the same round remain untouched. If the driver changes teams during the championship, the deduction still applies to the team for which the dropped points were originally earned.</li>
+								<li>A missed event, resulting in zero points, is eligible as the driver's Drop Round. A disqualification (DQ) also counts as a result eligible to be dropped.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-11">
+							<div class="reg-article-head">
+								<span class="reg-article-num">11</span>
+								<h3>WDC and WCC</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-11" title="Copy link to Article 11" aria-label="Copy link to Article 11">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>The driver that accumulates the most points over the season is declared Driver Champion and will be assigned a special Discord role in recognition of the achievement.</li>
+								<li>The team that accumulates the most points over the season is declared Constructor Champion.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-12">
+							<div class="reg-article-head">
+								<span class="reg-article-num">12</span>
+								<h3>Dead Heat</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-12" title="Copy link to Article 12" aria-label="Copy link to Article 12">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>
+									If two or more drivers or constructors finish the season with the same number of points, the higher place in the Championship shall be awarded according to the following sequence:
+									<ol class="reg-ol-sub">
+										<li>Most higher finishing positions in Main Races (evaluated by comparing most 1st places, then 2nd places, 3rd places, etc.);</li>
+										<li>Most higher finishing positions in Sprint Races (evaluated by comparing most 1st places, 2nd places, etc.);</li>
+										<li><span class="v11-mark">Best overall performance in Qualifying sessions throughout the season;</span></li>
+									</ol>
+								</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-13">
+							<div class="reg-article-head">
+								<span class="reg-article-num">13</span>
+								<h3>Discord Server Nickname</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-13" title="Copy link to Article 13" aria-label="Copy link to Article 13">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>Moderators and Administrators manage server nicknames. Drivers are not allowed to change their Discord server nickname during the championship. After completing the registration process, a Moderator or Administrator will assign a Discord server nickname that matches the racing name provided by the driver at registration.</li>
+								<li>Changing a server nickname does not automatically change the driver's name in the Assetto Corsa lobby. Drivers remain responsible for using their registered racing name in-game.</li>
+							</ol>
+						</article>
+					</section>
+
+					<!-- SECTION 2 -->
+					<section class="reg-section" id="section-2">
+						<p class="reg-section-kicker">Section 2</p>
+						<h2 class="reg-section-title">Game Related Issues</h2>
+
+						<article class="reg-article" id="art-14">
+							<div class="reg-article-head">
+								<span class="reg-article-num">14</span>
+								<h3>Drivers Disconnections</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-14" title="Copy link to Article 14" aria-label="Copy link to Article 14">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>If a disconnection happens during Qualifying, drivers are allowed to rejoin the session and complete the qualifying session with the remaining time.</li>
+								<li>If a disconnection happens during the Main Race or Sprint Race, drivers are allowed to rejoin the session and complete it with the remaining laps.</li>
+								<li>If a driver fails to rejoin, they will be classified according to the distance completed at the time of disconnection relative to the other drivers. The resulting classification will follow the server's recorded race results.</li>
+								<li>The session restart rule applies to all competitive sessions: Qualifying, Main Race and Sprint Race. A session may be restarted if at least one-third of the drivers connected at the beginning of the session disconnect within the same 60-second period.</li>
+								<li>Isolated individual disconnections do not, by themselves, constitute grounds for a session restart under any circumstances. However, the Race Director or an Administrator holds sole discretionary authority to order a complete session restart from zero at the beginning of an event if deemed necessary.</li>
+							</ol>
+						</article>
+					</section>
+
+					<!-- SECTION 3 -->
+					<section class="reg-section" id="section-3">
+						<p class="reg-section-kicker">Section 3</p>
+						<h2 class="reg-section-title">Qualifying</h2>
+
+						<article class="reg-article" id="art-15">
+							<div class="reg-article-head">
+								<span class="reg-article-num">15</span>
+								<h3>Slipstream / Tow</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-15" title="Copy link to Article 15" aria-label="Copy link to Article 15">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>
+									Slipstreaming / towing is allowed under the following conditions:
+									<ol class="reg-ol-sub">
+										<li>A driver approaching a slower car is permitted to momentarily move off the racing line to utilise the slipstream.</li>
+										<li>The manoeuvre must be executed safely and must not impede any other cars on track.</li>
+									</ol>
+								</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-16">
+							<div class="reg-article-head">
+								<span class="reg-article-num">16</span>
+								<h3>Impeding</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-16" title="Copy link to Article 16" aria-label="Copy link to Article 16">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>A driver commits qualifying impeding when, while another driver is on a timed lap, they unnecessarily obstruct, alter the trajectory of, or compromise that driver’s ability to complete their lap, without a legitimate reason. This includes, but is not limited to, remaining on the racing line at significantly reduced speed, moving into the path of a faster car, or making an avoidable change of direction that forces the approaching driver to brake, change line, or abandon their lap.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-17">
+							<div class="reg-article-head">
+								<span class="reg-article-num">17</span>
+								<h3>Teleporting and Returning to Pits</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-17" title="Copy link to Article 17" aria-label="Copy link to Article 17">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>The teleport option during qualifying sessions is disabled; drivers must always drive back to their pit box. Using the “Back to pits” option is strictly prohibited unless the car is already stationary inside its assigned pit box (e.g. to alter setup parameters).</li>
+							</ol>
+						</article>
+					</section>
+
+					<!-- SECTION 4 -->
+					<section class="reg-section" id="section-4">
+						<p class="reg-section-kicker">Section 4</p>
+						<h2 class="reg-section-title">Race and Sprint</h2>
+
+						<article class="reg-article" id="art-18">
+							<div class="reg-article-head">
+								<span class="reg-article-num">18</span>
+								<h3>Starting grid</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-18" title="Copy link to Article 18" aria-label="Copy link to Article 18">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>The grid will be drawn up in the order of the fastest times achieved by each driver in the Qualifying session.</li>
+								<li><span class="v11-mark">For the Sprint Race, the grid will be drawn up following the inverse provisional finishing order of the Feature Race, without considering post-race time penalties (which are eventually applied after the entire event concludes).</span></li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-19">
+							<div class="reg-article-head">
+								<span class="reg-article-num">19</span>
+								<h3>Pit Stops, Tyres and Refuelling</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-19" title="Copy link to Article 19" aria-label="Copy link to Article 19">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>Any mandatory pit stop, refuelling or tyre requirements will be specified in the dedicated Discord channel for the relevant championship.</li>
+								<li>Drivers may cross the pit-entry or pit-exit lines while remaining on track, provided they do not interfere with cars entering or exiting the pit lane.</li>
+								<li>Drivers entering or exiting the pit lane must use the designated lanes and do so safely, without creating dangerous situations or interfering with other cars.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-20">
+							<div class="reg-article-head">
+								<span class="reg-article-num">20</span>
+								<h3>Blue flags</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-20" title="Copy link to Article 20" aria-label="Copy link to Article 20">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>Upon receiving a blue flag signal, the driver must yield the racing line and facilitate the overtaking manoeuvre by the leading car.</li>
+								<li>The lapped driver must allow the faster car to pass within three (3) corners or at the earliest safe opportunity.</li>
+								<li>Drivers who fail to comply with blue flag signals will be subject to the standardised penalty specified in <a href="#art-31" class="inline-ref">Section 6 - Point 31.3</a>.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-21">
+							<div class="reg-article-head">
+								<span class="reg-article-num">21</span>
+								<h3>Safety Car</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-21" title="Copy link to Article 21" aria-label="Copy link to Article 21">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>The Safety Car (SC) may be deployed for safety reasons when neutralisation of the race is needed.</li>
+								<li>During a Safety Car period, drivers must reduce their speed, maintain a safe and steady pace, and maintain appropriate gaps to the car in front. Overtaking and driving side-by-side are prohibited during the Safety Car period.</li>
+								<li>
+									The use of the Safety Car will follow one of the two modalities below. The selected mode will be clearly communicated to all drivers during the mandatory pre-race Drivers Briefing:
+									<div class="sc-modes">
+										<div class="sc-mode-card">
+											<h4>Automatic</h4>
+											<p>When a SC signal is displayed, an automated Safety Car will be deployed on track. Drivers must line up behind the Safety Car, maintaining a safe and steady pace. When the safety car in this lap signal is sent, the leading driver must leave sufficient space for the Safety Car to reach and enter the pit lane safely.</p>
+											<p class="sc-resume-label">The race will resume when:</p>
+											<ol class="reg-ol-sub">
+												<li>The SC in this lap signal is shown to the drivers.</li>
+												<li>The Safety Car accelerates to return back to the pits.</li>
+												<li>The leader restarts the race accelerating to racing speed before the finishing line of the current lap.</li>
+											</ol>
+										</div>
+										<div class="sc-mode-card">
+											<h4>Real SC</h4>
+											<p>When a SC signal is displayed, a human-driven Safety Car will be deployed on track. Drivers must line up behind the Safety Car, maintaining a safe and steady pace. When the safety car in this lap signal is sent, the leading driver must leave sufficient space for the Safety Car to reach and enter the pit lane safely.</p>
+											<p class="sc-resume-label">The race will resume when:</p>
+											<ol class="reg-ol-sub">
+												<li>The SC in this lap signal is shown to the drivers.</li>
+												<li>The Safety Car accelerates to return back to the pits.</li>
+												<li>The leader restarts the race accelerating to racing speed before the finishing line of the current lap.</li>
+											</ol>
+										</div>
+									</div>
+								</li>
+								<li>The leader must not deliberately accelerate and subsequently decelerate for the purpose of controlling the timing of the restart.</li>
+								<li>At the restart of the race, overtaking remains prohibited until crossing the start-finish line, unless the car ahead leaves the track or is clearly slowed down due to a mechanical or other issue.</li>
+							</ol>
+						</article>
+					</section>
+
+					<!-- SECTION 5 -->
+					<section class="reg-section" id="section-5">
+						<p class="reg-section-kicker">Section 5</p>
+						<h2 class="reg-section-title">Driving Standards</h2>
+
+						<article class="reg-article" id="art-22">
+							<div class="reg-article-head">
+								<span class="reg-article-num">22</span>
+								<h3>General Principles</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-22" title="Copy link to Article 22" aria-label="Copy link to Article 22">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>Drivers are expected to race cleanly and respectfully at all times, prioritising fair competition and on-track safety.</li>
+								<li>Both the attacking and defending driver share a continuous duty of care to avoid contact whenever reasonably possible.</li>
+								<li>Racing incidents and collisions may arise from highly situational and difficult-to-categorise circumstances. While these standards aim to address the majority of scenarios, they cannot account for every possible variation. These rules are intended to provide clarity and guidance but do not limit the discretionary authority of the Officials.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-23">
+							<div class="reg-article-head">
+								<span class="reg-article-num">23</span>
+								<h3>Racing Room</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-23" title="Copy link to Article 23" aria-label="Copy link to Article 23">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>At corner entry, the defending driver must leave sufficient room for the attacking driver if the attacking car has established significant overlap at the turn-in point of the corner.</li>
+								<li>Turn-in is defined as the point at which a driver makes a deliberate steering input towards the corner apex.</li>
+								<li>A defending driver may not materially alter their normal braking or turn-in behaviour in reaction to an attacking driver for the purpose of eliminating an established overlap.</li>
+								<li>Significant overlap is established when the front axle of the attacking car has reached approximately the midpoint of the defending car at the point of turn-in.</li>
+								<li>Sufficient room is defined as at least one car width within the track limits.</li>
+								<li>If an attacking driver establishes significant overlap progressively during a corner through a controlled manoeuvre, both drivers must subsequently leave sufficient racing room and avoid contact, provided that the attacking driver maintains full control of the car and does not create an avoidable collision risk. A late or uncontrolled dive does not entitle the attacking driver to racing room.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-24">
+							<div class="reg-article-head">
+								<span class="reg-article-num">24</span>
+								<h3>Overtaking</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-24" title="Copy link to Article 24" aria-label="Copy link to Article 24">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>A driver may not complete an overtaking manoeuvre while their car is outside the track limits. The white lines defining the track boundaries are considered part of the track. A car is considered outside the track limits only when all four wheels are beyond the outer edge of the white lines, unless otherwise specified before the event for any particular turn.</li>
+								<li>An attacking driver must not move back onto the racing line or cut across the path of the defending car until they have fully cleared them.</li>
+								<li>An overtaking attempt shall be penalised if the attacking driver brakes significantly later than their established braking reference on prior uncontested laps and, as a result, fails to maintain control, fails to reasonably negotiate the apex while remaining within track limits, or causes contact with the defending driver.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-25">
+							<div class="reg-article-head">
+								<span class="reg-article-num">25</span>
+								<h3>Defending</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-25" title="Copy link to Article 25" aria-label="Copy link to Article 25">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>A driver may not defend their position while their car is outside the track limits.</li>
+								<li>A defending driver may make one single preventive change of direction to defend their position on a straight, provided this move is initiated before the braking zone and is not made in direct reaction to an approaching attacker. Any reactive change of direction made in response to an attacking driver's movement is strictly prohibited as illegal blocking. After making a legal preventive move, the driver must maintain their chosen line and may not move back towards the racing line.</li>
+								<li>When defending, a driver may not make an abnormal or reactive change of direction for the purpose of preventing an overtaking attempt.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-26">
+							<div class="reg-article-head">
+								<span class="reg-article-num">26</span>
+								<h3>Unsporting assistance</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-26" title="Copy link to Article 26" aria-label="Copy link to Article 26">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>Drivers are not required to defend their position and may choose not to engage in defensive manoeuvres, provided they maintain normal racing pace and line.</li>
+								<li>
+									Any deliberate deviation from a driver’s normal racing behaviour with the intention of facilitating another competitor, excluding teammates, is prohibited. This includes, but is not limited to:
+									<ol class="reg-ol-sub">
+										<li>Intentionally lifting or slowing down;</li>
+										<li>Coordinating position changes.</li>
+									</ol>
+								</li>
+								<li>A driver found in breach of Article 26.2 will be penalised according to <a href="#art-31" class="inline-ref">Article 31.3, Section 6</a> of the Sporting Regulations.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-27">
+							<div class="reg-article-head">
+								<span class="reg-article-num">27</span>
+								<h3>Rejoining the track</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-27" title="Copy link to Article 27" aria-label="Copy link to Article 27">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>If a driver leaves the track, they must rejoin safely without impeding cars that are on the track or causing a dangerous situation.</li>
+								<li>Drivers rejoining the track must yield to oncoming traffic on the racing line.</li>
+							</ol>
+						</article>
+					</section>
+
+					<!-- SECTION 6 -->
+					<section class="reg-section" id="section-6">
+						<p class="reg-section-kicker">Section 6</p>
+						<h2 class="reg-section-title">Penalties and Stewarding</h2>
+
+						<div class="reg-callout">
+							Penalties and Super Licence penalty points can stack cumulatively across multiple infringements during an event.
+						</div>
+
+						<article class="reg-article" id="art-28">
+							<div class="reg-article-head">
+								<span class="reg-article-num">28</span>
+								<h3>Reporting incidents</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-28" title="Copy link to Article 28" aria-label="Copy link to Article 28">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>An incident a driver deems worthy of investigation may be submitted to the Officials after the event in the dedicated Discord <code>#report</code> channel. Incident reports must be submitted within <strong>48 hours</strong> after the event's scheduled end time, which is precisely retrievable via the dashboard on the championship page (<a href="https://ac.rebornracing.com" target="_blank" rel="noopener noreferrer" class="inline-ref">ac.rebornracing.com</a>).</li>
+								<li>On-track incidents and Qualifying interference can be reported by any driver who participated in the event, using their own replay footage. Only one incident may be included in each report.</li>
+								<li>Each report must identify the session (Qualifying, Main Race or Sprint Race), the lap number and turn, contain a description of the incident from the reporting driver's point of view, and include the corresponding <code>.acreplay</code> replay file. <span class="v11-mark">If a reporting driver lacks the .acreplay file he can request it to an Administrator.</span></li>
+								<li>
+									Any video clip submitted alongside the report must comply with the following specifications:
+									<ol class="reg-ol-sub">
+										<li>The clip must clearly show the relevant incident;</li>
+										<li>The clip must not exceed one (1) minute and must not be a recording made using external recording software.</li>
+									</ol>
+								</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-29">
+							<div class="reg-article-head">
+								<span class="reg-article-num">29</span>
+								<h3>Lag / Connection Issues</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-29" title="Copy link to Article 29" aria-label="Copy link to Article 29">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>Connection issues warrant a warning or action if the vehicle's unstable connection creates difficulties for following/overtaking cars, or if it is the direct or indirect cause of an incident.</li>
+								<li>After receiving <span class="v11-mark">one</span> connection warning, the driver will be granted a final opportunity to demonstrate that their connection is stable and suitable for racing. Should the driver fail to meet this requirement, they will be excluded from the championship.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-30">
+							<div class="reg-article-head">
+								<span class="reg-article-num">30</span>
+								<h3>Cooperating with the Officials</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-30" title="Copy link to Article 30" aria-label="Copy link to Article 30">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>Drivers are required to cooperate with the Officials to the best of their abilities. This means providing all the information and evidence necessary for an investigation to go smoothly.</li>
+								<li>Reported drivers are expected to give their perspective on the incident if contacted by a FIA Official.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-31">
+							<div class="reg-article-head">
+								<span class="reg-article-num">31</span>
+								<h3>Penalties</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-31" title="Copy link to Article 31" aria-label="Copy link to Article 31">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>Drivers deemed to have caused an incident may be awarded post-race penalties by the Officials.</li>
+								<li>
+									The FIA Officials may impose any of the penalties below:
+									<ol class="reg-ol-sub">
+										<li>5 second time penalty;</li>
+										<li>10 second time penalty;</li>
+										<li>20 second time penalty;</li>
+										<li>Disqualification.</li>
+									</ol>
+								</li>
+								<li>
+									Some incidents and rule breaches will result in standardised penalties:
+									<div class="reg-table-wrap">
+										<table class="reg-table">
+											<thead>
+												<tr>
+													<th>Incident / Rule breach</th>
+													<th class="col-right">Penalty</th>
+												</tr>
+											</thead>
+											<tbody>
+												{standardPenalties.map((p) => (
+													<tr>
+														<td>{p.incident}</td>
+														<td class="col-right">
+															<span class={`pen-badge pen-badge--${p.severity}`}>{p.penalty}</span>
+														</td>
+													</tr>
+												))}
+											</tbody>
+										</table>
+									</div>
+								</li>
+								<li>
+									The Officials may impose more severe or lenient penalties than the default penalties prescribed above, taking into account:
+									<ol class="reg-ol-sub">
+										<li>The nature of the infringement;</li>
+										<li>The driver's level of culpability;</li>
+										<li>Its consequences for the affected driver(s);</li>
+										<li>Any relevant circumstances surrounding the incident.</li>
+									</ol>
+								</li>
+								<li>
+									Unless specified otherwise, all penalties (excluding disqualification penalties) will be converted into post-race time penalties and applied as follows:
+									<ol class="reg-ol-sub">
+										<li>Penalties arising from incidents in Qualifying are applied to the driver's Main Race result;</li>
+										<li>Penalties arising from incidents in the Main Race are applied to the driver's Main Race result;</li>
+										<li>Penalties arising from incidents in the Sprint Race are applied to the driver's Sprint Race result.</li>
+									</ol>
+								</li>
+								<li>These time penalties do not affect or conflict with the separate Super Licence grid penalty provisions detailed in <a href="#art-32" class="inline-ref">Article 32</a>.</li>
+							</ol>
+						</article>
+
+						<article class="reg-article" id="art-32">
+							<div class="reg-article-head">
+								<span class="reg-article-num">32</span>
+								<h3>Drivers Super Licence</h3>
+								<button type="button" class="copy-link-btn" data-hash="#art-32" title="Copy link to Article 32" aria-label="Copy link to Article 32">#</button>
+							</div>
+							<ol class="reg-ol">
+								<li>When a driver is awarded a penalty, they may also receive Super Licence penalty points.</li>
+								<li>Accumulating <strong>8 Super Licence penalty points</strong> results in a start from the last position on the grid for the next Main Race. Once this grid penalty has been served, the driver's Super Licence penalty points counter resets. The grid penalty does not apply to the Sprint Race.</li>
+								<li>Super Licence penalty points reset at the beginning of each new championship, regardless of whether a previously incurred grid penalty has been served.</li>
+								<li>
+									Super Licence penalty points will be awarded following this structure:
+									<div class="reg-table-wrap">
+										<table class="reg-table">
+											<thead>
+												<tr>
+													<th>Incident / rule breach</th>
+													<th class="col-center">Penalty Points</th>
+												</tr>
+											</thead>
+											<tbody>
+												{superLicencePoints.map((p) => (
+													<tr>
+														<td>{p.incident}</td>
+														<td class="col-center">
+															<span class={`sl-badge sl-badge--${p.severity}`}>{p.points}</span>
+														</td>
+													</tr>
+												))}
+											</tbody>
+										</table>
+									</div>
+								</li>
+								<li>As with time penalties, the Officials may impose more severe or lenient Super Licence penalties than those normally prescribed, taking into consideration the circumstances of the incident.</li>
+								<li>If a driver reaches the Super Licence penalty-point threshold during the final event of a championship, the grid penalty shall be converted into a <strong>30-second time penalty</strong> applied to the driver's Main Race result.</li>
+							</ol>
+						</article>
+					</section>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<!-- ══════════════════════════ FOOTER ══════════════════════════ -->
+	<footer class="footer">
+		<div class="footer-inner">
+			<div class="footer-brand">
+				Reborn <span>Racing</span>
+			</div>
+			<p class="footer-meta">2027 · Assetto Corsa League</p>
+		</div>
+	</footer>
+</Layout>
+
+<style>
+	/* ════════════════ NAV (matches index.astro & drivers.astro) ════════════════ */
+	.nav {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 100;
+		background: rgba(8, 8, 9, 0.94);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+	}
+	.nav-inner {
+		max-width: 1160px;
+		margin: 0 auto;
+		padding: 0 40px;
+		height: 84px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+	}
+	.nav-brand {
+		display: flex;
+		align-items: center;
+		flex-shrink: 0;
+	}
+	.nav-brand-name {
+		font-family: var(--font-display);
+		font-size: 38px;
+		line-height: 0.85;
+		padding-top: 3px;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+	}
+	.nav-brand-reborn {
+		color: #ffffff;
+	}
+	.nav-brand-racing {
+		color: transparent;
+		-webkit-text-stroke: 1.6px var(--red);
+	}
+	.nav-links {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		gap: 20px;
+	}
+	.nav-links > .nav-link:first-child {
+		margin-left: auto;
+	}
+	.nav-links a {
+		font-family: var(--font-cond);
+		font-size: 20px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: #ffffff;
+		white-space: nowrap;
+		transition: color 0.2s;
+	}
+	.nav-links a:hover,
+	.nav-links a.is-active {
+		color: var(--red);
+	}
+	.nav-utils {
+		margin-left: auto;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+	.nav-discord {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		border-radius: 6px;
+		background: rgba(255, 255, 255, 0.05);
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		color: #ffffff !important;
+		transition: background 0.2s, border-color 0.2s, transform 0.2s;
+	}
+	.nav-discord:hover {
+		background: #5865f2;
+		border-color: #5865f2;
+		transform: translateY(-1px);
+	}
+	.mobile-toggle {
+		display: none;
+		background: transparent;
+		border: none;
+		cursor: pointer;
+		padding: 8px;
+		position: relative;
+		z-index: 200;
+	}
+	.hamburger {
+		display: block;
+		width: 24px;
+		height: 2px;
+		background: #ffffff;
+		position: relative;
+		transition: background 0.2s;
+	}
+	.hamburger::before,
+	.hamburger::after {
+		content: "";
+		position: absolute;
+		width: 24px;
+		height: 2px;
+		background: #ffffff;
+		left: 0;
+		transition: transform 0.3s, top 0.3s, bottom 0.3s;
+	}
+	.hamburger::before { top: -8px; }
+	.hamburger::after { bottom: -8px; }
+	.mobile-toggle[aria-expanded="true"] .hamburger { background: transparent; }
+	.mobile-toggle[aria-expanded="true"] .hamburger::before { transform: rotate(45deg); top: 0; }
+	.mobile-toggle[aria-expanded="true"] .hamburger::after { transform: rotate(-45deg); bottom: 0; }
+
+	/* ════════════════ PAGE HEADER ════════════════ */
+	.reg-page {
+		min-height: calc(100svh - 90px);
+		padding: 132px 0 110px;
+		background:
+			radial-gradient(ellipse 65% 35% at 50% 0%, rgba(232, 0, 45, 0.1), transparent 70%),
+			var(--bg);
+	}
+	.reg-wrap {
+		max-width: 1400px;
+		margin: 0 auto;
+		padding: 0 36px;
+	}
+	.reg-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: 28px;
+		flex-wrap: wrap;
+		margin-bottom: 36px;
+		padding-bottom: 28px;
+		border-bottom: 1px solid var(--border);
+	}
+	.label {
+		font-family: var(--font-cond);
+		font-size: 16px;
+		font-weight: 700;
+		letter-spacing: 0.24em;
+		text-transform: uppercase;
+		color: var(--red);
+		margin-bottom: 10px;
+	}
+	.reg-title {
+		font-family: var(--font-display);
+		font-size: clamp(50px, 5.5vw, 76px);
+		line-height: 0.94;
+		letter-spacing: 0.03em;
+		color: #ffffff;
+		margin: 0;
+	}
+	.reg-title span {
+		color: var(--red);
+	}
+	.reg-meta {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-top: 16px;
+	}
+	.reg-meta-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 6px 14px;
+		background: var(--surface);
+		border: 1px solid var(--border-mid);
+		font-family: var(--font-cond);
+		font-size: 16px;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--grey-light);
+	}
+	.reg-meta-pill--version {
+		border-color: var(--red);
+		color: #ffffff;
+		background: rgba(232, 0, 45, 0.14);
+	}
+	.reg-meta-pill--cyan {
+		border-color: rgba(34, 211, 238, 0.45);
+		color: #67e8f9;
+		background: rgba(34, 211, 238, 0.08);
+	}
+	.cyan-dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: #22d3ee;
+		display: inline-block;
+	}
+
+	.reg-actions {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		flex-wrap: wrap;
+	}
+	.reg-search-wrap {
+		position: relative;
+		display: flex;
+		align-items: center;
+	}
+	.reg-search-icon {
+		position: absolute;
+		left: 14px;
+		color: var(--grey);
+		pointer-events: none;
+	}
+	.reg-search {
+		width: 260px;
+		padding: 11px 14px 11px 40px;
+		background: var(--surface);
+		border: 1px solid var(--border-mid);
+		color: #ffffff;
+		font-family: var(--font-body);
+		font-size: 15px;
+		outline: none;
+		transition: border-color 0.2s, background 0.2s;
+	}
+	.reg-search::placeholder {
+		color: var(--grey);
+	}
+	.reg-search:focus {
+		border-color: var(--red);
+		background: var(--surface2);
+	}
+	.reg-print-btn {
+		padding: 11px 20px;
+		background: transparent;
+		border: 1px solid var(--border-mid);
+		color: var(--grey-light);
+		font-family: var(--font-cond);
+		font-size: 15px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		cursor: pointer;
+		transition: border-color 0.2s, color 0.2s, background 0.2s;
+		white-space: nowrap;
+	}
+	.reg-print-btn:hover {
+		border-color: var(--red);
+		color: #ffffff;
+		background: rgba(232, 0, 45, 0.12);
+	}
+
+	/* ════════════════ LAYOUT GRID ════════════════ */
+	.reg-layout {
+		display: grid;
+		grid-template-columns: 330px minmax(0, 1fr);
+		gap: 44px;
+		align-items: start;
+	}
+
+	/* ════════════════ STICKY TOC ════════════════ */
+	.reg-sidebar {
+		position: sticky;
+		top: 108px;
+		max-height: calc(100vh - 132px);
+		overflow-y: auto;
+	}
+	.reg-sidebar::-webkit-scrollbar {
+		width: 5px;
+	}
+	.reg-sidebar::-webkit-scrollbar-thumb {
+		background: rgba(255, 255, 255, 0.14);
+	}
+	.toc-card {
+		padding: 22px 20px;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-top: 3px solid var(--red);
+	}
+	.toc-title {
+		font-family: var(--font-cond);
+		font-size: 17px;
+		font-weight: 700;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		color: var(--grey-light);
+		margin: 0 0 14px;
+		padding-bottom: 10px;
+		border-bottom: 1px solid var(--border);
+	}
+	.toc-group + .toc-group {
+		margin-top: 16px;
+		padding-top: 14px;
+		border-top: 1px solid rgba(255, 255, 255, 0.06);
+	}
+	.toc-section-link {
+		display: block;
+		font-family: var(--font-cond);
+		font-size: 18px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #ffffff;
+		padding: 3px 0;
+		transition: color 0.15s;
+	}
+	.toc-section-link:hover,
+	.toc-section-link.is-active {
+		color: var(--red);
+	}
+	.toc-list {
+		list-style: none;
+		padding: 0;
+		margin: 8px 0 0;
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+	}
+	.toc-art-link {
+		display: flex;
+		align-items: baseline;
+		gap: 9px;
+		padding: 4px 8px;
+		border-left: 2px solid transparent;
+		font-family: var(--font-body);
+		font-size: 15.5px;
+		line-height: 1.35;
+		color: var(--grey-light);
+		transition: color 0.15s, border-color 0.15s, background 0.15s;
+	}
+	.toc-art-link:hover {
+		color: #ffffff;
+		background: rgba(255, 255, 255, 0.03);
+	}
+	.toc-art-link.is-active {
+		color: #ffffff;
+		border-left-color: var(--red);
+		background: rgba(232, 0, 45, 0.08);
+	}
+	.toc-art-num {
+		font-family: var(--font-cond);
+		font-size: 14px;
+		font-weight: 700;
+		color: var(--grey);
+		flex-shrink: 0;
+	}
+	.toc-art-link.is-active .toc-art-num {
+		color: var(--red);
+	}
+
+	.toc-mobile {
+		display: none;
+		margin-bottom: 28px;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-top: 3px solid var(--red);
+	}
+	.toc-mobile summary {
+		padding: 15px 18px;
+		cursor: pointer;
+		font-family: var(--font-cond);
+		font-size: 18px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: #ffffff;
+	}
+	.toc-mobile-body {
+		padding: 0 18px 18px;
+		border-top: 1px solid var(--border);
+	}
+
+	/* ════════════════ CONTENT ════════════════ */
+	.reg-content {
+		min-width: 0;
+	}
+	.reg-search-empty {
+		padding: 48px 24px;
+		text-align: center;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		font-family: var(--font-cond);
+		font-size: 20px;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--grey-mid);
+	}
+	.reg-disclaimer {
+		padding: 18px 24px;
+		margin-bottom: 36px;
+		background: rgba(196, 152, 38, 0.1);
+		border: 1px solid rgba(196, 152, 38, 0.4);
+		border-left: 4px solid var(--gold);
+		font-size: 16.5px;
+		line-height: 1.55;
+		color: #f4f4f8;
+	}
+	.reg-disclaimer strong {
+		font-family: var(--font-cond);
+		font-size: 17px;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: #f5c84c;
+		margin-right: 6px;
+	}
+	.reg-section {
+		margin-bottom: 56px;
+		scroll-margin-top: 108px;
+	}
+	.reg-section-kicker {
+		font-family: var(--font-cond);
+		font-size: 15px;
+		font-weight: 700;
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+		color: var(--red);
+		margin: 0 0 6px;
+	}
+	.reg-section-title {
+		font-family: var(--font-display);
+		font-size: clamp(36px, 3.8vw, 48px);
+		line-height: 1;
+		letter-spacing: 0.03em;
+		color: #ffffff;
+		margin: 0 0 22px;
+		padding-bottom: 14px;
+		border-bottom: 1px solid var(--border-mid);
+	}
+
+	.reg-intro-card {
+		padding: 28px 30px;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-top: 3px solid var(--gold);
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		font-size: 17px;
+		line-height: 1.65;
+		color: #dedee6;
+	}
+	.reg-intro-card p {
+		margin: 0;
+	}
+	.reg-staff-heading {
+		margin-top: 6px !important;
+		font-weight: 600;
+		color: #ffffff;
+	}
+	.reg-staff-list {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.reg-staff-list li {
+		display: flex;
+		align-items: flex-start;
+		gap: 12px;
+		line-height: 1.55;
+	}
+	.role-badge {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 132px;
+		padding: 3px 10px;
+		font-family: var(--font-cond);
+		font-size: 14px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		border-radius: 4px;
+		border: 1px solid transparent;
+		flex-shrink: 0;
+		margin-top: 2px;
+	}
+	.role-badge--admin {
+		color: #4ade80;
+		background: rgba(34, 197, 94, 0.14);
+		border-color: rgba(34, 197, 94, 0.45);
+	}
+	.role-badge--mod {
+		color: #f472b6;
+		background: rgba(236, 72, 153, 0.14);
+		border-color: rgba(236, 72, 153, 0.45);
+	}
+	.role-badge--fia {
+		color: #67e8f9;
+		background: rgba(34, 211, 238, 0.14);
+		border-color: rgba(34, 211, 238, 0.45);
+	}
+	.reg-mod-note {
+		margin-top: 6px !important;
+		padding-top: 14px;
+		border-top: 1px solid var(--border);
+		font-size: 15.5px;
+		color: var(--grey-light);
+	}
+
+	.reg-callout {
+		padding: 16px 20px;
+		margin-bottom: 22px;
+		background: rgba(232, 0, 45, 0.08);
+		border: 1px solid rgba(232, 0, 45, 0.35);
+		border-left: 3px solid var(--red);
+		font-size: 16px;
+		font-weight: 500;
+		color: #f4f4f8;
+	}
+
+	/* ════════════════ ARTICLES ════════════════ */
+	.reg-article {
+		padding: 24px 28px;
+		margin-bottom: 16px;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		scroll-margin-top: 108px;
+		transition: border-color 0.2s;
+	}
+	.reg-article:target {
+		border-color: var(--red);
+		box-shadow: 0 0 0 1px rgba(232, 0, 45, 0.35);
+	}
+	.reg-article-head {
+		display: flex;
+		align-items: baseline;
+		gap: 14px;
+		margin-bottom: 14px;
+	}
+	.reg-article-num {
+		font-family: var(--font-display);
+		font-size: 30px;
+		line-height: 1;
+		color: var(--red);
+		flex-shrink: 0;
+	}
+	.reg-article-head h3 {
+		font-family: var(--font-cond);
+		font-size: 25px;
+		font-weight: 700;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		color: #ffffff;
+		margin: 0;
+		line-height: 1.15;
+	}
+	.copy-link-btn {
+		margin-left: auto;
+		background: transparent;
+		border: 1px solid transparent;
+		color: var(--grey);
+		font-family: var(--font-cond);
+		font-size: 18px;
+		font-weight: 700;
+		padding: 2px 8px;
+		cursor: pointer;
+		opacity: 0.4;
+		transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+	}
+	.reg-article:hover .copy-link-btn,
+	.copy-link-btn:focus-visible {
+		opacity: 1;
+	}
+	.copy-link-btn:hover {
+		color: var(--red);
+		border-color: rgba(232, 0, 45, 0.4);
+	}
+	.copy-link-btn.is-copied {
+		opacity: 1;
+		color: #4ade80;
+		border-color: rgba(34, 197, 94, 0.45);
+		font-size: 13px;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.reg-ol {
+		margin: 0;
+		padding-left: 22px;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		font-size: 16.5px;
+		line-height: 1.62;
+		color: #d8d8e2;
+	}
+	.reg-ol > li::marker {
+		color: var(--grey-mid);
+		font-family: var(--font-cond);
+		font-weight: 700;
+	}
+	.reg-ol-sub {
+		margin: 8px 0 0;
+		padding-left: 20px;
+		list-style-type: lower-alpha;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.reg-ol-sub > li::marker {
+		color: var(--red);
+		font-weight: 600;
+	}
+	.reg-article code {
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-size: 14px;
+		color: #ffffff;
+		background: rgba(255, 255, 255, 0.08);
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		padding: 1px 6px;
+		border-radius: 3px;
+	}
+	.inline-ref {
+		color: #ff4f6a;
+		text-decoration: underline;
+		text-decoration-color: rgba(232, 0, 45, 0.45);
+		text-underline-offset: 3px;
+		transition: color 0.15s;
+	}
+	.inline-ref:hover {
+		color: #ffffff;
+	}
+	.v11-mark {
+		color: #a5f3fc;
+		background: rgba(34, 211, 238, 0.12);
+		border-bottom: 1px solid rgba(34, 211, 238, 0.45);
+		padding: 1px 4px;
+		border-radius: 2px;
+	}
+
+	/* ════════════════ SC MODES ════════════════ */
+	.sc-modes {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+		margin-top: 12px;
+	}
+	.sc-mode-card {
+		padding: 18px 20px;
+		background: var(--bg);
+		border: 1px solid var(--border-mid);
+		border-top: 2px solid var(--red);
+		font-size: 15.5px;
+		line-height: 1.55;
+	}
+	.sc-mode-card h4 {
+		font-family: var(--font-cond);
+		font-size: 19px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: #ffffff;
+		margin: 0 0 8px;
+	}
+	.sc-mode-card p {
+		margin: 0 0 10px;
+	}
+	.sc-resume-label {
+		font-weight: 600;
+		color: #ffffff;
+		margin-bottom: 4px !important;
+	}
+
+	/* ════════════════ TABLES ════════════════ */
+	.reg-table-wrap {
+		margin-top: 12px;
+		overflow-x: auto;
+		border: 1px solid var(--border-mid);
+		background: var(--bg);
+	}
+	.reg-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-variant-numeric: tabular-nums;
+	}
+	.reg-table thead th {
+		background: #101016;
+		border-bottom: 1px solid var(--border-mid);
+		padding: 11px 16px;
+		text-align: left;
+		font-family: var(--font-cond);
+		font-size: 14px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--grey-light);
+		white-space: nowrap;
+	}
+	.reg-table tbody td {
+		padding: 11px 16px;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+		font-size: 16px;
+		color: #e4e4ec;
+	}
+	.reg-table tbody tr:last-child td {
+		border-bottom: none;
+	}
+	.reg-table tbody tr.is-highlight {
+		background: rgba(232, 0, 45, 0.09);
+	}
+	.reg-mono {
+		font-family: var(--font-cond);
+		font-weight: 700;
+		font-size: 17px;
+		letter-spacing: 0.06em;
+		color: #ffffff;
+		white-space: nowrap;
+	}
+	.reg-table--points th,
+	.reg-table--points td {
+		text-align: center !important;
+		padding: 10px 10px;
+	}
+	.reg-table--points .pts-row-label {
+		text-align: left !important;
+		font-family: var(--font-cond);
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--grey-light);
+	}
+	.reg-table--points .pts-val {
+		font-family: var(--font-display);
+		font-size: 24px;
+		line-height: 1;
+		color: #ffffff;
+	}
+	.col-right {
+		text-align: right !important;
+	}
+	.col-center {
+		text-align: center !important;
+	}
+
+	.pen-badge,
+	.sl-badge {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 3px 10px;
+		border-radius: 4px;
+		font-family: var(--font-cond);
+		font-size: 14px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		border: 1px solid transparent;
+	}
+	.pen-badge--s5 {
+		color: #fde047;
+		background: rgba(250, 204, 21, 0.12);
+		border-color: rgba(250, 204, 21, 0.4);
+	}
+	.pen-badge--s10 {
+		color: #fdba74;
+		background: rgba(249, 115, 22, 0.14);
+		border-color: rgba(249, 115, 22, 0.45);
+	}
+	.pen-badge--s20 {
+		color: #fca5a5;
+		background: rgba(239, 68, 68, 0.16);
+		border-color: rgba(239, 68, 68, 0.5);
+	}
+	.pen-badge--dq {
+		color: #ffffff;
+		background: var(--red);
+		border-color: var(--red);
+	}
+	.sl-badge {
+		min-width: 34px;
+		font-size: 16px;
+	}
+	.sl-badge--p1 {
+		color: #fde047;
+		background: rgba(250, 204, 21, 0.12);
+		border-color: rgba(250, 204, 21, 0.4);
+	}
+	.sl-badge--p2 {
+		color: #fdba74;
+		background: rgba(249, 115, 22, 0.14);
+		border-color: rgba(249, 115, 22, 0.45);
+	}
+	.sl-badge--p3 {
+		color: #fca5a5;
+		background: rgba(239, 68, 68, 0.16);
+		border-color: rgba(239, 68, 68, 0.5);
+	}
+
+	/* ════════════════ FOOTER ════════════════ */
+	.footer {
+		border-top: 1px solid var(--border);
+		padding: 36px 0;
+		background: var(--bg);
+	}
+	.footer-inner {
+		max-width: 1400px;
+		margin: 0 auto;
+		padding: 0 36px;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 16px;
+		flex-wrap: wrap;
+	}
+	.footer-brand {
+		font-family: var(--font-display);
+		font-size: 28px;
+		letter-spacing: 0.08em;
+		color: #ffffff;
+	}
+	.footer-brand span {
+		color: var(--red);
+	}
+	.footer-meta {
+		font-family: var(--font-cond);
+		font-size: 15px;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--grey);
+	}
+
+	/* ════════════════ RESPONSIVE ════════════════ */
+	@media (max-width: 1024px) {
+		.reg-layout {
+			grid-template-columns: 1fr;
+		}
+		.reg-sidebar {
+			display: none;
+		}
+		.toc-mobile {
+			display: block;
+		}
+	}
+	@media (max-width: 900px) {
+		.nav {
+			backdrop-filter: none;
+			-webkit-backdrop-filter: none;
+			background: rgba(8, 8, 9, 0.98);
+		}
+		.mobile-toggle {
+			display: block;
+		}
+		.nav-links {
+			position: fixed;
+			inset: 0;
+			background: rgba(8, 8, 9, 0.98);
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			gap: 32px;
+			transform: translateY(-100%);
+			transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.4s;
+			z-index: 150;
+			opacity: 0;
+			pointer-events: none;
+		}
+		.nav-links.is-open {
+			transform: translateY(0);
+			opacity: 1;
+			pointer-events: auto;
+		}
+		.nav-links > .nav-link:first-child,
+		.nav-utils {
+			margin-left: 0;
+		}
+		.nav-links a {
+			font-size: 24px;
+		}
+		.reg-wrap,
+		.footer-inner {
+			padding: 0 20px;
+		}
+		.reg-page {
+			padding: 112px 0 72px;
+		}
+		.reg-actions {
+			width: 100%;
+		}
+		.reg-search-wrap {
+			flex: 1;
+		}
+		.reg-search {
+			width: 100%;
+		}
+		.sc-modes {
+			grid-template-columns: 1fr;
+		}
+		.reg-staff-list li {
+			flex-direction: column;
+			gap: 6px;
+		}
+		.reg-article {
+			padding: 20px 18px;
+		}
+	}
+
+	/* ════════════════ PRINT ════════════════ */
+	@media print {
+		.nav,
+		.reg-sidebar,
+		.toc-mobile,
+		.reg-actions,
+		.copy-link-btn,
+		.footer {
+			display: none !important;
+		}
+		.reg-page {
+			padding: 0;
+			background: #ffffff;
+			color: #111111;
+		}
+		.reg-layout {
+			grid-template-columns: 1fr;
+		}
+		.reg-title,
+		.reg-section-title,
+		.reg-article-head h3,
+		.reg-mono,
+		.pts-val {
+			color: #111111 !important;
+		}
+		.reg-article,
+		.reg-intro-card,
+		.sc-mode-card,
+		.reg-table-wrap,
+		.reg-callout,
+		.reg-disclaimer {
+			background: #ffffff !important;
+			color: #111111 !important;
+			border-color: #cccccc !important;
+			break-inside: avoid;
+		}
+		.reg-ol,
+		.reg-intro-card,
+		.reg-table tbody td {
+			color: #222222 !important;
+		}
+		.v11-mark {
+			background: #e0f7fa !important;
+			color: #0e7490 !important;
+		}
+	}
+</style>
+
+<script>
+	// Mobile nav toggle
+	const mobileToggle = document.querySelector<HTMLButtonElement>(".mobile-toggle");
+	const navLinks = document.querySelector<HTMLElement>(".nav-links");
+	if (mobileToggle && navLinks) {
+		mobileToggle.addEventListener("click", () => {
+			const open = mobileToggle.getAttribute("aria-expanded") === "true";
+			mobileToggle.setAttribute("aria-expanded", String(!open));
+			navLinks.classList.toggle("is-open", !open);
+		});
+		navLinks.querySelectorAll("a").forEach((a) => {
+			a.addEventListener("click", () => {
+				mobileToggle.setAttribute("aria-expanded", "false");
+				navLinks.classList.remove("is-open");
+			});
+		});
+	}
+
+	// Close mobile TOC when clicking an entry
+	const tocMobile = document.querySelector<HTMLDetailsElement>(".toc-mobile");
+	tocMobile?.querySelectorAll("a").forEach((a) => {
+		a.addEventListener("click", () => {
+			tocMobile.open = false;
+		});
+	});
+
+	// Print button
+	document.getElementById("printRegBtn")?.addEventListener("click", () => {
+		window.print();
+	});
+
+	// Copy direct anchor link button on each article
+	document.querySelectorAll<HTMLButtonElement>(".copy-link-btn").forEach((btn) => {
+		btn.addEventListener("click", async () => {
+			const hash = btn.dataset.hash ?? "";
+			const url = `${window.location.origin}${window.location.pathname}${hash}`;
+			try {
+				await navigator.clipboard.writeText(url);
+				btn.classList.add("is-copied");
+				btn.textContent = "Copied";
+				setTimeout(() => {
+					btn.classList.remove("is-copied");
+					btn.textContent = "#";
+				}, 1500);
+			} catch {
+				window.location.hash = hash;
+			}
+		});
+	});
+
+	// Instant search across all articles and intro
+	const searchInput = document.getElementById("regSearch") as HTMLInputElement | null;
+	const sections = Array.from(document.querySelectorAll<HTMLElement>(".reg-section"));
+	const emptyEl = document.getElementById("regSearchEmpty") as HTMLElement | null;
+
+	searchInput?.addEventListener("input", () => {
+		const q = searchInput.value.trim().toLowerCase();
+		let visibleSections = 0;
+
+		sections.forEach((sec) => {
+			const articles = Array.from(sec.querySelectorAll<HTMLElement>(".reg-article"));
+			if (articles.length === 0) {
+				// Quick Word intro section
+				const match = !q || (sec.textContent ?? "").toLowerCase().includes(q);
+				sec.hidden = !match;
+				if (match) visibleSections += 1;
+				return;
+			}
+			let visibleInSec = 0;
+			articles.forEach((art) => {
+				const match = !q || (art.textContent ?? "").toLowerCase().includes(q);
+				art.hidden = !match;
+				if (match) visibleInSec += 1;
+			});
+			sec.hidden = visibleInSec === 0;
+			if (visibleInSec > 0) visibleSections += 1;
+		});
+
+		if (emptyEl) emptyEl.hidden = visibleSections > 0;
+	});
+
+	// Scroll-spy for desktop TOC
+	const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("#tocNav [data-target]"));
+	const targetEls = tocLinks
+		.map((link) => ({
+			link,
+			el: document.getElementById(link.dataset.target ?? ""),
+		}))
+		.filter((item): item is { link: HTMLAnchorElement; el: HTMLElement } => item.el !== null);
+
+	if (targetEls.length > 0) {
+		const updateToc = () => {
+			const probe = 150;
+			let active: HTMLAnchorElement | null = null;
+			for (const { link, el } of targetEls) {
+				if (el.hidden) continue;
+				const r = el.getBoundingClientRect();
+				if (r.top <= probe) {
+					active = link;
+				}
+			}
+			tocLinks.forEach((l) => l.classList.toggle("is-active", l === active));
+		};
+		updateToc();
+		window.addEventListener("scroll", updateToc, { passive: true });
+	}
+</script>
