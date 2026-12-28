@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import ServerStatus from "../components/ServerStatus.astro";
+import LangToggle from "../components/LangToggle.astro";
 import carImage from "../assets/imgs/formula_rss_supreme_25.jpg";
 import heroImage from "../assets/imgs/hero-bg.png";
 import champion1 from "../assets/imgs/champions/champion-1.jpg";
@@ -38,17 +39,17 @@ const description = revealSeason6
 		: "Reborn Racing — Competitive Assetto Corsa open-wheel sim racing league. Season 6 reveal coming soon.";
 
 const stats = [
-	{ value: "80+", label: "Races Hosted" },
-	{ value: "80+", label: "Drivers" },
-	{ value: "30+", label: "Podium Finishers" },
-	{ value: "40+", label: "Reports Closed" },
-	{ value: "5", label: "Seasons" },
+	{ value: "80+", label: "Races Hosted", labelIt: "Gare Disputate" },
+	{ value: "80+", label: "Drivers", labelIt: "Piloti" },
+	{ value: "30+", label: "Podium Finishers", labelIt: "Piloti a Podio" },
+	{ value: "40+", label: "Reports Closed", labelIt: "Segnalazioni Chiuse" },
+	{ value: "5", label: "Seasons", labelIt: "Stagioni" },
 ];
 
 const aboutFacts = [
-	{ label: "Founded", value: "May 2025" },
-	{ label: "Platform", value: "PC" },
-	{ label: "Game", value: "Assetto Corsa" },
+	{ label: "Founded", labelIt: "Fondata", value: "May 2025", valueIt: "Maggio 2025" },
+	{ label: "Platform", labelIt: "Piattaforma", value: "PC", valueIt: "PC" },
+	{ label: "Game", labelIt: "Gioco", value: "Assetto Corsa", valueIt: "Assetto Corsa" },
 ];
 
 const getFlagUrl = (countryCode: string) =>
@@ -149,7 +150,7 @@ const calendar = [
 
 const seasonStories: Record<
 	string,
-	{ car: string; countryCode: string; country: string; summary: string }
+	{ car: string; countryCode: string; country: string; summary: string; summaryIt: string }
 > = {
 	"Season 5": {
 		car: "Formula RSS 4",
@@ -157,6 +158,8 @@ const seasonStories: Record<
 		country: "United States",
 		summary:
 			"Relentless consistency (3 wins, 11 podiums, never outside the top 5) kept Clovis in striking distance until six-time winner Roberto Radocchia's dominant campaign ended with an unfortunate retirement at the Interlagos finale, sealing a 21.5-point title swing.",
+		summaryIt:
+			"Una costanza implacabile (3 vittorie, 11 podi, mai fuori dalla top 5) ha tenuto Clovis in lotta finché la stagione dominante di Roberto Radocchia (6 vittorie) si è conclusa con uno sfortunato ritiro alla finale di Interlagos, sigillando il titolo con 21,5 punti di margine.",
 	},
 	"Season 4": {
 		car: "Formula RSS 3 V6",
@@ -164,6 +167,8 @@ const seasonStories: Record<
 		country: "Spain",
 		summary:
 			"Dominated with 7 wins and a 100% podium rate (15 podiums in 15 starts), sitting out two rounds and still sealing the crown by 64 points with a P12-to-P1 charge at Interlagos.",
+		summaryIt:
+			"Ha dominato con 7 vittorie e il 100% di podi (15 su 15 partenze), saltando due round ma chiudendo comunque con 64 punti di vantaggio grazie a una rimonta da P12 a P1 a Interlagos.",
 	},
 	"Season 3": {
 		car: "Formula Hybrid 2025",
@@ -171,6 +176,8 @@ const seasonStories: Record<
 		country: "Italy",
 		summary:
 			"Swept 7 wins and 12 straight podiums across the opening six rounds to lock up the title on 183 points, withstanding Brooks's five-Feature-win late charge.",
+		summaryIt:
+			"Ha conquistato 7 vittorie e 12 podi consecutivi nei primi sei round, chiudendo il titolo a 183 punti e resistendo alla rimonta finale di Brooks (5 vittorie nelle Feature Race).",
 	},
 	"Season 2": {
 		car: "Formula RSS Supreme 25",
@@ -178,6 +185,8 @@ const seasonStories: Record<
 		country: "Sweden",
 		summary:
 			"Trailed Christian Capuano early before surging ahead at Suzuka and sealing the title at Interlagos — taking 5 wins and sweeping all 7 Feature Race podiums for 197 points.",
+		summaryIt:
+			"Inizialmente dietro a Christian Capuano, ha preso il comando a Suzuka e sigillato il titolo a Interlagos — conquistando 5 vittorie e salendo sul podio in tutte le 7 Feature Race per 197 punti.",
 	},
 	"Season 1": {
 		car: "2008 F1 · McLaren",
@@ -185,6 +194,8 @@ const seasonStories: Record<
 		country: "Italy",
 		summary:
 			"Led wire-to-wire with 6 wins in 7 starts, surviving an 8-point mid-season gap after missing Britain to sweep the final three rounds and clinch by 49 points.",
+		summaryIt:
+			"Leader dall'inizio alla fine con 6 vittorie in 7 partenze: ha superato lo svantaggio di 8 punti dopo aver saltato la Gran Bretagna vincendo gli ultimi tre round e chiudendo con +49 punti.",
 	},
 };
 
@@ -192,13 +203,14 @@ const hallOfFameSeasons = acsm.completedSeasons;
 
 // Season-aware hero status
 const nextRound = revealSeason6
-	? { label: "Season 6 Opens", value: "Bahrain · Mon 18 Jan" }
-	: { label: "Season 6", value: "Announcement Coming Soon" };
+	? { label: "Season 6 Opens", labelIt: "Inizio Stagione 6", value: "Bahrain · Mon 18 Jan", valueIt: "Bahrain · Lun 18 Gen" }
+	: { label: "Season 6", labelIt: "Stagione 6", value: "Announcement Coming Soon", valueIt: "Annuncio in Arrivo" };
 
 const format = [
 	{
 		num: "00",
 		phase: "Driver Briefing",
+		phaseIt: "Briefing Piloti",
 		time: "5 min",
 		start: "20:55 CET",
 		romeHour: 20,
@@ -208,6 +220,7 @@ const format = [
 	{
 		num: "01",
 		phase: "Qualifying",
+		phaseIt: "Qualifiche",
 		time: "6 min",
 		start: "21:00 CET",
 		romeHour: 21,
@@ -217,6 +230,7 @@ const format = [
 	{
 		num: "02",
 		phase: "Feature Race",
+		phaseIt: "Gara Principale",
 		time: "45 min",
 		start: "21:10 CET",
 		romeHour: 21,
@@ -226,6 +240,7 @@ const format = [
 	{
 		num: "03",
 		phase: "Sprint Race",
+		phaseIt: "Sprint Race",
 		time: "22.5 min",
 		start: "22:00 CET",
 		romeHour: 22,
@@ -233,11 +248,12 @@ const format = [
 		variant: "sprint",
 	},
 ];
+
 const carFeatures = [
-	"Fixed Setup",
-	"High Downforce",
-	"Open Wheel",
-	"Overtake System",
+	{ en: "Fixed Setup", it: "Setup Fisso" },
+	{ en: "High Downforce", it: "Alto Carico Aero" },
+	{ en: "Open Wheel", it: "Ruote Scoperte" },
+	{ en: "Overtake System", it: "Sistema Overtake" },
 ];
 ---
 
@@ -259,14 +275,15 @@ const carFeatures = [
 				<span class="hamburger"></span>
 			</button>
 			<div class:list={["nav-links", { "is-preseason": !revealSeason6 }]}>
-				<a href="#about" class="nav-link">About Us</a>
-				{revealSeason6Car && <a href="#car" class="nav-link">Car</a>}
-				<a href="#format" class="nav-link">Format</a>
-				{revealSeason6 && <a href="#calendar" class="nav-link">Calendar</a>}
-				<a href="#standings" class="nav-link">Standings</a>
-				<a href="#hall-of-fame" class="nav-link">Hall of Fame</a>
-				<a href="/regulations" class="nav-link">Regulations</a>
+				<a href="#about" class="nav-link"><span data-l="en">About Us</span><span data-l="it">Chi Siamo</span></a>
+				{revealSeason6Car && <a href="#car" class="nav-link"><span data-l="en">Car</span><span data-l="it">Auto</span></a>}
+				<a href="#format" class="nav-link"><span data-l="en">Format</span><span data-l="it">Format</span></a>
+				{revealSeason6 && <a href="#calendar" class="nav-link"><span data-l="en">Calendar</span><span data-l="it">Calendario</span></a>}
+				<a href="#standings" class="nav-link"><span data-l="en">Standings</span><span data-l="it">Classifica</span></a>
+				<a href="#hall-of-fame" class="nav-link"><span data-l="en">Hall of Fame</span><span data-l="it">Albo d'Oro</span></a>
+				<a href="/regulations" class="nav-link"><span data-l="en">Regulations</span><span data-l="it">Regolamento</span></a>
 				<div class="nav-utils">
+					<LangToggle />
 					<ServerStatus />
 					<a
 						href="https://rebornracing.com/discord"
@@ -320,7 +337,8 @@ const carFeatures = [
 
 		<div class="hero-content wrap">
 			<p class="hero-eyebrow label">
-				Assetto Corsa · Sim Racing League
+				<span data-l="en">Assetto Corsa · Sim Racing League</span>
+				<span data-l="it">Assetto Corsa · Lega Sim Racing</span>
 			</p>
 
 			<h1 class="hero-title">
@@ -330,21 +348,21 @@ const carFeatures = [
 
 			<div class="hero-highlight">
 				<p class="hero-metrics">
-					<span>24 Drivers</span>
-					<span>10 Circuits</span>
+					<span><span data-l="en">24 Drivers</span><span data-l="it">24 Piloti</span></span>
+					<span><span data-l="en">10 Circuits</span><span data-l="it">10 Circuiti</span></span>
 					<span class="hero-metrics-champion"
-						><span>1 Champion</span></span
+						><span><span data-l="en">1 Champion</span><span data-l="it">1 Campione</span></span></span
 					>
 				</p>
 				<p class="hero-launch-line" id="heroSeasonStatus">
-					<span class="hero-launch-label">{nextRound.label}</span>
-					<span class="hero-launch-date">{nextRound.value}</span>
+					<span class="hero-launch-label"><span data-l="en">{nextRound.label}</span><span data-l="it">{nextRound.labelIt}</span></span>
+					<span class="hero-launch-date"><span data-l="en">{nextRound.value}</span><span data-l="it">{nextRound.valueIt}</span></span>
 				</p>
 				{revealSeason6 && (
 					<div class="hero-countdown" id="heroCountdown" aria-label="Countdown to next race">
-						<div class="cd-unit"><span class="cd-num" data-cd="d">--</span><span class="cd-lbl">Days</span></div>
+						<div class="cd-unit"><span class="cd-num" data-cd="d">--</span><span class="cd-lbl"><span data-l="en">Days</span><span data-l="it">Giorni</span></span></div>
 						<span class="cd-sep">:</span>
-						<div class="cd-unit"><span class="cd-num" data-cd="h">--</span><span class="cd-lbl">Hrs</span></div>
+						<div class="cd-unit"><span class="cd-num" data-cd="h">--</span><span class="cd-lbl"><span data-l="en">Hrs</span><span data-l="it">Ore</span></span></div>
 						<span class="cd-sep">:</span>
 						<div class="cd-unit"><span class="cd-num" data-cd="m">--</span><span class="cd-lbl">Min</span></div>
 						<span class="cd-sep">:</span>
@@ -354,10 +372,10 @@ const carFeatures = [
 			</div>
 
 			<div class="hero-actions">
-				<a href="#join" class="btn-primary">Join the Grid</a>
+				<a href="#join" class="btn-primary"><span data-l="en">Join the Grid</span><span data-l="it">Entra in Griglia</span></a>
 				{revealSeason6
-					? <a href="#calendar" class="btn-ghost">View Calendar</a>
-					: <a href="#standings" class="btn-ghost">View Standings</a>
+					? <a href="#calendar" class="btn-ghost"><span data-l="en">View Calendar</span><span data-l="it">Vedi Calendario</span></a>
+					: <a href="#standings" class="btn-ghost"><span data-l="en">View Standings</span><span data-l="it">Vedi Classifica</span></a>
 				}
 			</div>
 		</div>
@@ -375,7 +393,7 @@ const carFeatures = [
 						<div class="stat-value js-counter" data-target={s.value}>
 							{s.value}
 						</div>
-						<div class="stat-label">{s.label}</div>
+						<div class="stat-label"><span data-l="en">{s.label}</span><span data-l="it">{s.labelIt}</span></div>
 					</div>
 				))
 			}
@@ -386,31 +404,30 @@ const carFeatures = [
 	<section class="about" id="about">
 		<div class="wrap">
 			<div class="about-header reveal">
-				<p class="label">Who We Are</p>
+				<p class="label"><span data-l="en">Who We Are</span><span data-l="it">Chi Siamo</span></p>
 				<h2 class="section-title">
-					Built for competition,<br />driven by community
+					<span data-l="en">Built for competition,<br />driven by community</span>
+					<span data-l="it">Nata per competere,<br />guidata dalla community</span>
 				</h2>
 			</div>
 
 			<div class="about-grid reveal">
 				<div class="about-story">
 					<p class="section-desc">
-						Founded in May 2025 out of a shared passion for
-						formula racing, Reborn Racing is dedicated to
-						delivering a competitive yet enjoyable sim racing
-						experience on PC.
+						<span data-l="en">Founded in May 2025 out of a shared passion for formula racing, Reborn Racing is dedicated to delivering a competitive yet enjoyable sim racing experience on PC.</span>
+						<span data-l="it">Fondata nel maggio 2025 dalla passione condivisa per le monoposto, Reborn Racing punta a offrire un'esperienza di sim racing competitiva ma divertente su PC.</span>
 					</p><br />
 					<p class="section-desc">
-						The league hosts a seasonal open-wheel championship
-						open to anyone.
+						<span data-l="en">The league hosts a seasonal open-wheel championship open to anyone.</span>
+						<span data-l="it">La lega organizza un campionato stagionale a ruote scoperte aperto a tutti.</span>
 					</p>
 				</div>
 				<div class="about-facts">
 					{
 						aboutFacts.map((fact) => (
 							<article class="about-fact">
-								<p class="about-fact-label">{fact.label}</p>
-								<p class="about-fact-value">{fact.value}</p>
+								<p class="about-fact-label"><span data-l="en">{fact.label}</span><span data-l="it">{fact.labelIt}</span></p>
+								<p class="about-fact-value"><span data-l="en">{fact.value}</span><span data-l="it">{fact.valueIt}</span></p>
 							</article>
 						))
 					}
@@ -424,10 +441,11 @@ const carFeatures = [
 	<section class="car-section" id="car">
 		<div class="wrap car-inner">
 			<div class="car-info reveal">
-				<p class="label car-tag">Official Car · Season 6</p>
+				<p class="label car-tag"><span data-l="en">Official Car · Season 6</span><span data-l="it">Auto Ufficiale · Stagione 6</span></p>
 				<h2 class="car-name">Formula RSS Supreme 25</h2>
 				<p class="car-desc section-desc">
-					Razor-sharp aero, explosive acceleration, and an Overtake System built for slipstream duels. The Formula RSS Supreme 25 delivers blistering cornering speed and close wheel-to-wheel racing across every circuit.
+					<span data-l="en">Razor-sharp aero, explosive acceleration, and an Overtake System built for slipstream duels. The Formula RSS Supreme 25 delivers blistering cornering speed and close wheel-to-wheel racing across every circuit.</span>
+					<span data-l="it">Aerodinamica affilatissima, accelerazione esplosiva e un sistema Overtake pensato per i duelli in scia. La Formula RSS Supreme 25 offre velocità in curva fulminea e battaglie ruota a ruota su ogni circuito.</span>
 				</p>
 			</div>
 
@@ -445,9 +463,10 @@ const carFeatures = [
 					{
 						carFeatures.map((feature) => (
 							<span
-								class={`car-chip ${feature === "Fixed Setup" ? "car-chip--highlight" : ""}`}
+								class={`car-chip ${feature.en === "Fixed Setup" ? "car-chip--highlight" : ""}`}
 							>
-								{feature}
+								<span data-l="en">{feature.en}</span>
+								<span data-l="it">{feature.it}</span>
 							</span>
 						))
 					}
@@ -461,10 +480,11 @@ const carFeatures = [
 	<section class="format-section" id="format">
 		<div class="wrap">
 			<div class="format-head reveal">
-				<p class="label">Championship Structure</p>
+				<p class="label"><span data-l="en">Championship Structure</span><span data-l="it">Struttura Campionato</span></p>
 				<h2 class="section-title">Format</h2>
 				<p class="format-sub section-desc">
-					1 outlap + 2 push laps qualifying, then fixed-lap Feature Race followed by Top-8 Inverted Grid Sprint.
+					<span data-l="en">1 outlap + 2 push laps qualifying, then fixed-lap Feature Race followed by Top-8 Inverted Grid Sprint.</span>
+					<span data-l="it">Qualifiche da 1 giro di lancio + 2 giri lanciati, seguite da Gara Principale a giri fissi e Sprint a griglia invertita (Top 8).</span>
 				</p>
 			</div>
 
@@ -473,7 +493,7 @@ const carFeatures = [
 					format.map((item) => (
 						<div class={`format-row format-row--${item.variant}`}>
 							<span class="format-row-num">{item.num}</span>
-							<span class="format-row-phase">{item.phase}</span>
+							<span class="format-row-phase"><span data-l="en">{item.phase}</span><span data-l="it">{item.phaseIt}</span></span>
 							<span class="format-row-dur">
 								<span class="format-row-dur-val">{item.time.replace(/\s*min$/i, "")}</span>
 								<span class="format-row-dur-unit">min</span>
@@ -497,10 +517,11 @@ const carFeatures = [
 	<section class="calendar-section" id="calendar">
 		<div class="wrap">
 			<div class="calendar-head reveal">
-				<p class="label">Season 6 · 2027</p>
-				<h2 class="section-title">Calendar</h2>
+				<p class="label"><span data-l="en">Season 6 · 2027</span><span data-l="it">Stagione 6 · 2027</span></p>
+				<h2 class="section-title"><span data-l="en">Calendar</span><span data-l="it">Calendario</span></h2>
 				<p class="calendar-sub section-desc">
-					Mondays · 10 rounds · January through May
+					<span data-l="en">Mondays · 10 rounds · January through May</span>
+					<span data-l="it">Lunedì · 10 round · Da Gennaio a Maggio</span>
 				</p>
 			</div>
 
@@ -550,22 +571,23 @@ const carFeatures = [
 		<div class="wrap">
 			<div class="standings-head reveal">
 				<div>
-					<p class="label">Live Championship · {acsm.currentSeason.shortName}</p>
-					<h2 class="section-title">Standings</h2>
+					<p class="label"><span data-l="en">Live Championship · {acsm.currentSeason.shortName}</span><span data-l="it">Campionato Live · {acsm.currentSeason.shortName.replace("Season", "Stagione")}</span></p>
+					<h2 class="section-title"><span data-l="en">Standings</span><span data-l="it">Classifica</span></h2>
 					<p class="standings-sub section-desc">
-						Synced directly with our Assetto Corsa Server Manager.
+						<span data-l="en">Synced directly with our Assetto Corsa Server Manager.</span>
+						<span data-l="it">Sincronizzata direttamente con il nostro Assetto Corsa Server Manager.</span>
 					</p>
 				</div>
 			</div>
 
 			<div class="standings-bar reveal">
 				<div class="standings-tabs" role="tablist" aria-label="Standings view">
-					<button type="button" class="standings-tab is-active" data-tab="drivers" role="tab" aria-selected="true">Drivers</button>
-					<button type="button" class="standings-tab" data-tab="teams" role="tab" aria-selected="false">Teams</button>
+					<button type="button" class="standings-tab is-active" data-tab="drivers" role="tab" aria-selected="true"><span data-l="en">Drivers</span><span data-l="it">Piloti</span></button>
+					<button type="button" class="standings-tab" data-tab="teams" role="tab" aria-selected="false"><span data-l="en">Teams</span><span data-l="it">Team</span></button>
 				</div>
 				<div class="standings-links">
-					<a href="/drivers" class="standings-action-btn standings-action-btn--primary">Drivers Database →</a>
-					<a href={currentChampUrl} target="_blank" rel="noopener noreferrer" class="standings-action-btn">Full Table ↗</a>
+					<a href="/drivers" class="standings-action-btn standings-action-btn--primary"><span data-l="en">Drivers Database →</span><span data-l="it">Database Piloti →</span></a>
+					<a href={currentChampUrl} target="_blank" rel="noopener noreferrer" class="standings-action-btn"><span data-l="en">Full Table ↗</span><span data-l="it">Classifica Completa ↗</span></a>
 				</div>
 			</div>
 
@@ -608,10 +630,11 @@ const carFeatures = [
 			<section class="hof-section" id="hall-of-fame">
 				<div class="wrap">
 					<div class="hof-head reveal">
-						<p class="label">League Legacy · Past Champions</p>
-						<h2 class="section-title">Hall of Fame</h2>
+						<p class="label"><span data-l="en">League Legacy · Past Champions</span><span data-l="it">Storia della Lega · Campioni Passati</span></p>
+						<h2 class="section-title"><span data-l="en">Hall of Fame</span><span data-l="it">Albo d'Oro</span></h2>
 						<p class="hof-sub section-desc">
-							Every champion who conquered the grid across five completed seasons.
+							<span data-l="en">Every champion who conquered the grid across five completed seasons.</span>
+							<span data-l="it">Tutti i campioni che hanno conquistato la griglia nelle cinque stagioni completate.</span>
 						</p>
 					</div>
 					<div class="hof-grid reveal">
@@ -628,7 +651,7 @@ const carFeatures = [
 										class="hof-card"
 									>
 										<div class="hof-card-top">
-											<span class="hof-season">{s.shortName} Champion</span>
+											<span class="hof-season"><span data-l="en">{s.shortName} Champion</span><span data-l="it">Campione {s.shortName.replace("Season", "Stagione")}</span></span>
 											{story && <span class="hof-car">{story.car}</span>}
 										</div>
 										<div class="hof-driver-row">
@@ -645,7 +668,12 @@ const carFeatures = [
 											<h3 class="hof-driver" title={champ.driver}>{champ.driver}</h3>
 										</div>
 										<p class="hof-team">{champ.team || "Independent"}</p>
-										{story && <p class="hof-summary">{story.summary}</p>}
+										{story && (
+											<p class="hof-summary">
+												<span data-l="en">{story.summary}</span>
+												<span data-l="it">{story.summaryIt}</span>
+											</p>
+										)}
 									</a>
 								);
 							})
@@ -661,17 +689,17 @@ const carFeatures = [
 		<div class="join-bg" aria-hidden="true"></div>
 		<div class="wrap join-inner">
 			<div class="reveal">
-				<p class="label">Open Registration</p>
+				<p class="label"><span data-l="en">Open Registration</span><span data-l="it">Iscrizioni Aperte</span></p>
 				<h2 class="join-title">
-					<span class="join-title-line">Bring your pace</span>
-					<span class="join-title-line">Earn your place.</span>
+					<span class="join-title-line"><span data-l="en">Bring your pace</span><span data-l="it">Porta il tuo passo</span></span>
+					<span class="join-title-line"><span data-l="en">Earn your place.</span><span data-l="it">Guadagnati il posto.</span></span>
 				</h2>
 				<div class="join-actions">
 					<a
 						href="https://rebornracing.com/discord"
 						class="btn-ghost discord-cta"
 						target="_blank"
-						rel="noopener noreferrer">Join our Discord</a
+						rel="noopener noreferrer"><span data-l="en">Join our Discord</span><span data-l="it">Unisciti su Discord</span></a
 					>
 				</div>
 			</div>
@@ -684,7 +712,10 @@ const carFeatures = [
 			<div class="footer-brand">
 				Reborn <span>Racing</span>
 			</div>
-			<p class="footer-meta">2027 · Assetto Corsa League</p>
+			<p class="footer-meta">
+				<span data-l="en">2027 · Assetto Corsa League</span>
+				<span data-l="it">2027 · Lega Assetto Corsa</span>
+			</p>
 		</div>
 	</footer>
 
@@ -801,14 +832,14 @@ const carFeatures = [
 		-webkit-backdrop-filter: blur(20px);
 	}
 	.nav-inner {
-		max-width: 1340px;
+		max-width: 1460px;
 		margin: 0 auto;
-		padding: 0 36px;
+		padding: 0 32px;
 		height: 84px;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 24px;
+		gap: 20px;
 	}
 	.nav-brand {
 		display: flex;
@@ -2778,10 +2809,21 @@ const carFeatures = [
 		const heroStatus = document.getElementById("heroSeasonStatus");
 		const labelEl = heroStatus?.querySelector(".hero-launch-label");
 		const dateEl = heroStatus?.querySelector(".hero-launch-date");
-		if (labelEl && dateEl) {
-			labelEl.textContent = `Next Up · Round ${nextRow.dataset.round}`;
-			dateEl.textContent = `${nextRow.dataset.name} · ${nextRow.dataset.date}`;
-		}
+		const updateNextRoundLabel = () => {
+			if (!labelEl || !dateEl) return;
+			const isIt = document.documentElement.dataset.lang === "it";
+			labelEl.textContent = isIt
+				? `Prossima Gara · Round ${nextRow.dataset.round}`
+				: `Next Up · Round ${nextRow.dataset.round}`;
+			const rawDate = nextRow.dataset.date ?? "";
+			const itDate = rawDate
+				.replace("Mon ", "Lun ")
+				.replace("Jan", "Gen")
+				.replace("May", "Mag");
+			dateEl.textContent = `${nextRow.dataset.name} · ${isIt ? itDate : rawDate}`;
+		};
+		updateNextRoundLabel();
+		window.addEventListener("rr:langchange", updateNextRoundLabel);
 	}
 
 	// Floating sound pill with 5-Red-Lights F1 Start Sequence

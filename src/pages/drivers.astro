@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import ServerStatus from "../components/ServerStatus.astro";
+import LangToggle from "../components/LangToggle.astro";
 import { fetchDriversDatabase } from "../lib/driver-stats";
 
 const db = await fetchDriversDatabase();
@@ -49,14 +50,15 @@ const payload = {
 				<span class="hamburger"></span>
 			</button>
 			<div class="nav-links">
-				<a href="/#about" class="nav-link">About Us</a>
-				<a href="/#car" class="nav-link">Car</a>
-				<a href="/#format" class="nav-link">Format</a>
-				<a href="/#calendar" class="nav-link">Calendar</a>
-				<a href="/#standings" class="nav-link is-active">Standings</a>
-				<a href="/#hall-of-fame" class="nav-link">Hall of Fame</a>
-				<a href="/regulations" class="nav-link">Regulations</a>
+				<a href="/#about" class="nav-link"><span data-l="en">About Us</span><span data-l="it">Chi Siamo</span></a>
+				<a href="/#car" class="nav-link"><span data-l="en">Car</span><span data-l="it">Auto</span></a>
+				<a href="/#format" class="nav-link"><span data-l="en">Format</span><span data-l="it">Format</span></a>
+				<a href="/#calendar" class="nav-link"><span data-l="en">Calendar</span><span data-l="it">Calendario</span></a>
+				<a href="/#standings" class="nav-link is-active"><span data-l="en">Standings</span><span data-l="it">Classifica</span></a>
+				<a href="/#hall-of-fame" class="nav-link"><span data-l="en">Hall of Fame</span><span data-l="it">Albo d'Oro</span></a>
+				<a href="/regulations" class="nav-link"><span data-l="en">Regulations</span><span data-l="it">Regolamento</span></a>
 				<div class="nav-utils">
+					<LangToggle />
 					<ServerStatus />
 					<a
 						href="https://rebornracing.com/discord"
@@ -80,10 +82,17 @@ const payload = {
 		<div class="db-wrap">
 			<header class="db-head">
 				<div class="db-head-left">
-					<p class="label">Official ACSM Archive · Auto-Synced</p>
-					<h1 class="db-title">Drivers <span>Database</span></h1>
+					<p class="label">
+						<span data-l="en">Official ACSM Archive · Auto-Synced</span>
+						<span data-l="it">Archivio Ufficiale ACSM · Sincronizzato</span>
+					</p>
+					<h1 class="db-title">
+						<span data-l="en">Drivers <span>Database</span></span>
+						<span data-l="it">Database <span>Piloti</span></span>
+					</h1>
 					<p class="db-sub">
-						{db.allTime.length} drivers · {db.seasons.length} seasons · {db.totalRaces} races tracked · Updated {updatedLabel}
+						<span data-l="en">{db.allTime.length} drivers · {db.seasons.length} seasons · {db.totalRaces} races tracked · Updated {updatedLabel}</span>
+						<span data-l="it">{db.allTime.length} piloti · {db.seasons.length} stagioni · {db.totalRaces} gare tracciate · Aggiornato {updatedLabel}</span>
 					</p>
 				</div>
 
@@ -98,6 +107,8 @@ const payload = {
 							id="driverSearch"
 							class="db-search"
 							placeholder="Search driver..."
+							data-placeholder-en="Search driver..."
+							data-placeholder-it="Cerca pilota..."
 							autocomplete="off"
 							aria-label="Search driver by name"
 						/>
@@ -108,7 +119,8 @@ const payload = {
 							<polyline points="7 10 12 15 17 10"></polyline>
 							<line x1="12" y1="15" x2="12" y2="3"></line>
 						</svg>
-						Download CSV
+						<span data-l="en">Download CSV</span>
+						<span data-l="it">Scarica CSV</span>
 					</button>
 				</div>
 			</header>
@@ -123,7 +135,7 @@ const payload = {
 						role="tab"
 						aria-selected="true"
 					>
-						All-Time
+						<span data-l="en">All-Time</span><span data-l="it">Storico</span>
 					</button>
 					{
 						db.seasons.map((s) => (
@@ -134,7 +146,7 @@ const payload = {
 								role="tab"
 								aria-selected="false"
 							>
-								{s.label}
+								<span data-l="en">{s.label}</span><span data-l="it">{s.label.replace("Season", "Stagione")}</span>
 							</button>
 						))
 					}
@@ -153,27 +165,27 @@ const payload = {
 								<th class="col-pos">#</th>
 								<th class="col-driver">
 									<button type="button" class="sort-btn" data-sort="name" data-dir-default="asc">
-										Driver <span class="sort-arrow"></span>
+										<span data-l="en">Driver</span><span data-l="it">Pilota</span> <span class="sort-arrow"></span>
 									</button>
 								</th>
 								<th class="col-num">
 									<button type="button" class="sort-btn" data-sort="starts" data-dir-default="desc">
-										GPs <span class="sort-arrow"></span>
+										<span data-l="en">GPs</span><span data-l="it">Gare</span> <span class="sort-arrow"></span>
 									</button>
 								</th>
 								<th class="col-num">
 									<button type="button" class="sort-btn" data-sort="wins" data-dir-default="desc">
-										Wins <span class="sort-arrow"></span>
+										<span data-l="en">Wins</span><span data-l="it">Vittorie</span> <span class="sort-arrow"></span>
 									</button>
 								</th>
 								<th class="col-num">
 									<button type="button" class="sort-btn" data-sort="sprintWins" data-dir-default="desc">
-										Sprint Wins <span class="sort-arrow"></span>
+										<span data-l="en">Sprint Wins</span><span data-l="it">Sprint</span> <span class="sort-arrow"></span>
 									</button>
 								</th>
 								<th class="col-num">
 									<button type="button" class="sort-btn" data-sort="podiums" data-dir-default="desc">
-										Podiums <span class="sort-arrow"></span>
+										<span data-l="en">Podiums</span><span data-l="it">Podi</span> <span class="sort-arrow"></span>
 									</button>
 								</th>
 								<th class="col-num">
@@ -188,27 +200,27 @@ const payload = {
 								</th>
 								<th class="col-num">
 									<button type="button" class="sort-btn" data-sort="fastestLaps" data-dir-default="desc">
-										Fastest Laps <span class="sort-arrow"></span>
+										<span data-l="en">Fastest Laps</span><span data-l="it">Giri Veloci</span> <span class="sort-arrow"></span>
 									</button>
 								</th>
 								<th class="col-num col-pts">
 									<button type="button" class="sort-btn is-sorted is-desc" data-sort="points" data-dir-default="desc">
-										Points <span class="sort-arrow"></span>
+										<span data-l="en">Points</span><span data-l="it">Punti</span> <span class="sort-arrow"></span>
 									</button>
 								</th>
 								<th class="col-num">
 									<button type="button" class="sort-btn" data-sort="avgFinish" data-dir-default="asc">
-										AVG Finish <span class="sort-arrow"></span>
+										<span data-l="en">AVG Finish</span><span data-l="it">Media Arr.</span> <span class="sort-arrow"></span>
 									</button>
 								</th>
 								<th class="col-num">
 									<button type="button" class="sort-btn" data-sort="avgQuali" data-dir-default="asc">
-										AVG Quali <span class="sort-arrow"></span>
+										<span data-l="en">AVG Quali</span><span data-l="it">Media Qual.</span> <span class="sort-arrow"></span>
 									</button>
 								</th>
 								<th class="col-center">
 									<button type="button" class="sort-btn" data-sort="safetyRating" data-dir-default="desc">
-										Safety Rating <span class="sort-arrow"></span>
+										<span data-l="en">Safety Rating</span><span data-l="it">Safety</span> <span class="sort-arrow"></span>
 									</button>
 								</th>
 							</tr>
@@ -259,12 +271,14 @@ const payload = {
 					</table>
 				</div>
 				<div class="db-empty" id="driversEmptyState" hidden>
-					No drivers match your search.
+					<span data-l="en">No drivers match your search.</span>
+					<span data-l="it">Nessun pilota corrisponde alla ricerca.</span>
 				</div>
 			</div>
 
 			<p class="db-footnote">
-				Points reflect official ACSM championship standings (including drop rounds and steward penalties). Race Director &amp; Safety Car sessions are excluded. Safety Rating (A–D) is based on car-to-car incidents per race for drivers with at least 5 GPs — hover any badge to view the exact score.
+				<span data-l="en">Points reflect official ACSM championship standings (including drop rounds and steward penalties). Race Director &amp; Safety Car sessions are excluded. Safety Rating (A–D) is based on car-to-car incidents per race for drivers with at least 5 GPs — hover any badge to view the exact score.</span>
+				<span data-l="it">I punti riflettono la classifica ufficiale ACSM (inclusi scarti e penalità dei commissari). Le sessioni di Race Director e Safety Car sono escluse. Il Safety Rating (A–D) si basa sui contatti auto-auto per gara per i piloti con almeno 5 gare — passa sopra ogni badge per vedere il punteggio esatto.</span>
 			</p>
 		</div>
 	</main>
@@ -275,7 +289,10 @@ const payload = {
 			<div class="footer-brand">
 				Reborn <span>Racing</span>
 			</div>
-			<p class="footer-meta">2027 · Assetto Corsa League</p>
+			<p class="footer-meta">
+				<span data-l="en">2027 · Assetto Corsa League</span>
+				<span data-l="it">2027 · Lega Assetto Corsa</span>
+			</p>
 		</div>
 	</footer>
 
@@ -300,14 +317,14 @@ const payload = {
 		-webkit-backdrop-filter: blur(20px);
 	}
 	.nav-inner {
-		max-width: 1340px;
+		max-width: 1460px;
 		margin: 0 auto;
-		padding: 0 36px;
+		padding: 0 32px;
 		height: 84px;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 24px;
+		gap: 20px;
 	}
 	.nav-brand {
 		display: flex;
@@ -1016,7 +1033,10 @@ const payload = {
 		const rows = getActiveRows();
 
 		if (countEl) {
-			countEl.textContent = `Showing ${rows.length} driver${rows.length === 1 ? "" : "s"}`;
+			const isIt = document.documentElement.dataset.lang === "it";
+			countEl.textContent = isIt
+				? `${rows.length} pilot${rows.length === 1 ? "a" : "i"}`
+				: `Showing ${rows.length} driver${rows.length === 1 ? "" : "s"}`;
 		}
 
 		if (rows.length === 0) {
@@ -1151,4 +1171,6 @@ const payload = {
 			URL.revokeObjectURL(url);
 		});
 	}
+	window.addEventListener("rr:langchange", renderTable);
+	renderTable();
 </script>

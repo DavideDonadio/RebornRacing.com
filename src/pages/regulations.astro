@@ -1,77 +1,86 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import ServerStatus from "../components/ServerStatus.astro";
+import LangToggle from "../components/LangToggle.astro";
+import { regulationsItHtml } from "../lib/regulations-it";
 
 const tocSections = [
 	{
 		id: "quick-word",
 		label: "A Quick Word First",
+		labelIt: "Due parole prima di iniziare",
 		articles: [],
 	},
 	{
 		id: "section-1",
 		label: "Section 1 · General Information",
+		labelIt: "Sezione 1 · Informazioni Generali",
 		articles: [
-			{ num: 1, title: "Joining the championship" },
-			{ num: 2, title: "Cheating and Fair Play" },
-			{ num: 3, title: "Terms of Participation" },
-			{ num: 4, title: "Round Schedule" },
-			{ num: 5, title: "Points System" },
-			{ num: 6, title: "Assists and damage" },
-			{ num: 7, title: "Teams" },
-			{ num: 8, title: "Event Eligibility" },
-			{ num: 9, title: "Driver Practice" },
-			{ num: 10, title: "Drop Round" },
-			{ num: 11, title: "WDC and WCC" },
-			{ num: 12, title: "Dead Heat" },
-			{ num: 13, title: "Discord Server Nickname" },
+			{ num: 1, title: "Joining the championship", titleIt: "Iscrizione al campionato" },
+			{ num: 2, title: "Cheating and Fair Play", titleIt: "Cheat e Fair Play" },
+			{ num: 3, title: "Terms of Participation", titleIt: "Termini di partecipazione" },
+			{ num: 4, title: "Round Schedule", titleIt: "Programma del Round" },
+			{ num: 5, title: "Points System", titleIt: "Sistema di punteggio" },
+			{ num: 6, title: "Assists and damage", titleIt: "Aiuti e danni" },
+			{ num: 7, title: "Teams", titleIt: "Team" },
+			{ num: 8, title: "Event Eligibility", titleIt: "Idoneità all'evento" },
+			{ num: 9, title: "Driver Practice", titleIt: "Prove libere" },
+			{ num: 10, title: "Drop Round", titleIt: "Scarto (Drop Round)" },
+			{ num: 11, title: "WDC and WCC", titleIt: "WDC e WCC" },
+			{ num: 12, title: "Dead Heat", titleIt: "Parità in classifica" },
+			{ num: 13, title: "Discord Server Nickname", titleIt: "Nickname sul server Discord" },
 		],
 	},
 	{
 		id: "section-2",
 		label: "Section 2 · Game Related Issues",
-		articles: [{ num: 14, title: "Drivers Disconnections" }],
+		labelIt: "Sezione 2 · Problemi legati al gioco",
+		articles: [{ num: 14, title: "Drivers Disconnections", titleIt: "Disconnessioni dei piloti" }],
 	},
 	{
 		id: "section-3",
 		label: "Section 3 · Qualifying",
+		labelIt: "Sezione 3 · Qualifiche",
 		articles: [
-			{ num: 15, title: "Slipstream / Tow" },
-			{ num: 16, title: "Impeding" },
-			{ num: 17, title: "Teleporting and Returning to Pits" },
+			{ num: 15, title: "Slipstream / Tow", titleIt: "Scia / Tow" },
+			{ num: 16, title: "Impeding", titleIt: "Impeding (Ostacolo)" },
+			{ num: 17, title: "Teleporting and Returning to Pits", titleIt: "Teletrasporto e rientro ai box" },
 		],
 	},
 	{
 		id: "section-4",
 		label: "Section 4 · Race and Sprint",
+		labelIt: "Sezione 4 · Gara e Sprint",
 		articles: [
-			{ num: 18, title: "Starting grid" },
-			{ num: 19, title: "Pit Stops, Tyres and Refuelling" },
-			{ num: 20, title: "Blue flags" },
-			{ num: 21, title: "Safety Car" },
+			{ num: 18, title: "Starting grid", titleIt: "Griglia di partenza" },
+			{ num: 19, title: "Pit Stops, Tyres and Refuelling", titleIt: "Pit Stop, Gomme e Rifornimento" },
+			{ num: 20, title: "Blue flags", titleIt: "Bandiere blu" },
+			{ num: 21, title: "Safety Car", titleIt: "Safety Car" },
 		],
 	},
 	{
 		id: "section-5",
 		label: "Section 5 · Driving Standards",
+		labelIt: "Sezione 5 · Standard di guida",
 		articles: [
-			{ num: 22, title: "General Principles" },
-			{ num: 23, title: "Racing Room" },
-			{ num: 24, title: "Overtaking" },
-			{ num: 25, title: "Defending" },
-			{ num: 26, title: "Unsporting assistance" },
-			{ num: 27, title: "Rejoining the track" },
+			{ num: 22, title: "General Principles", titleIt: "Principi generali" },
+			{ num: 23, title: "Racing Room", titleIt: "Spazio in pista" },
+			{ num: 24, title: "Overtaking", titleIt: "Sorpassi" },
+			{ num: 25, title: "Defending", titleIt: "Difesa della posizione" },
+			{ num: 26, title: "Unsporting assistance", titleIt: "Assistenza antisportiva" },
+			{ num: 27, title: "Rejoining the track", titleIt: "Rientro in pista" },
 		],
 	},
 	{
 		id: "section-6",
 		label: "Section 6 · Penalties and Stewarding",
+		labelIt: "Sezione 6 · Penalità e Commissari",
 		articles: [
-			{ num: 28, title: "Reporting incidents" },
-			{ num: 29, title: "Lag / Connection Issues" },
-			{ num: 30, title: "Cooperating with the Officials" },
-			{ num: 31, title: "Penalties" },
-			{ num: 32, title: "Drivers Super Licence" },
+			{ num: 28, title: "Reporting incidents", titleIt: "Segnalazione incidenti" },
+			{ num: 29, title: "Lag / Connection Issues", titleIt: "Lag / Connessione" },
+			{ num: 30, title: "Cooperating with the Officials", titleIt: "Collaborazione con i Commissari" },
+			{ num: 31, title: "Penalties", titleIt: "Penalità" },
+			{ num: 32, title: "Drivers Super Licence", titleIt: "Super Licenza Piloti" },
 		],
 	},
 ];
@@ -149,14 +158,15 @@ const superLicencePoints = [
 				<span class="hamburger"></span>
 			</button>
 			<div class="nav-links">
-				<a href="/#about" class="nav-link">About Us</a>
-				<a href="/#car" class="nav-link">Car</a>
-				<a href="/#format" class="nav-link">Format</a>
-				<a href="/#calendar" class="nav-link">Calendar</a>
-				<a href="/#standings" class="nav-link">Standings</a>
-				<a href="/#hall-of-fame" class="nav-link">Hall of Fame</a>
-				<a href="/regulations" class="nav-link is-active">Regulations</a>
+				<a href="/#about" class="nav-link"><span data-l="en">About Us</span><span data-l="it">Chi Siamo</span></a>
+				<a href="/#car" class="nav-link"><span data-l="en">Car</span><span data-l="it">Auto</span></a>
+				<a href="/#format" class="nav-link"><span data-l="en">Format</span><span data-l="it">Format</span></a>
+				<a href="/#calendar" class="nav-link"><span data-l="en">Calendar</span><span data-l="it">Calendario</span></a>
+				<a href="/#standings" class="nav-link"><span data-l="en">Standings</span><span data-l="it">Classifica</span></a>
+				<a href="/#hall-of-fame" class="nav-link"><span data-l="en">Hall of Fame</span><span data-l="it">Albo d'Oro</span></a>
+				<a href="/regulations" class="nav-link is-active"><span data-l="en">Regulations</span><span data-l="it">Regolamento</span></a>
 				<div class="nav-utils">
+					<LangToggle />
 					<ServerStatus />
 					<a
 						href="https://rebornracing.com/discord"
@@ -180,14 +190,21 @@ const superLicencePoints = [
 		<div class="reg-wrap">
 			<header class="reg-head">
 				<div class="reg-head-left">
-					<p class="label">Official Rulebook · Assetto Corsa</p>
-					<h1 class="reg-title">Sporting <span>Regulations</span></h1>
+					<p class="label">
+						<span data-l="en">Official Rulebook · Assetto Corsa</span>
+						<span data-l="it">Regolamento Ufficiale · Assetto Corsa</span>
+					</p>
+					<h1 class="reg-title">
+						<span data-l="en">Sporting <span>Regulations</span></span>
+						<span data-l="it">Regolamento <span>Sportivo</span></span>
+					</h1>
 					<div class="reg-meta">
-						<span class="reg-meta-pill">December 24, 2026</span>
-						<span class="reg-meta-pill">6 Sections · 32 Articles</span>
+						<span class="reg-meta-pill"><span data-l="en">December 24, 2026</span><span data-l="it">24 Dicembre 2026</span></span>
+						<span class="reg-meta-pill"><span data-l="en">6 Sections · 32 Articles</span><span data-l="it">6 Sezioni · 32 Articoli</span></span>
 						<span class="reg-meta-pill reg-meta-pill--cyan">
 							<span class="cyan-dot" aria-hidden="true"></span>
-							Cyan = Updated Recently
+							<span data-l="en">Cyan = Updated Recently</span>
+							<span data-l="it">Ciano = Aggiornato di Recente</span>
 						</span>
 					</div>
 				</div>
@@ -203,30 +220,36 @@ const superLicencePoints = [
 							id="regSearch"
 							class="reg-search"
 							placeholder="Search regulations..."
+							data-placeholder-en="Search regulations..."
+							data-placeholder-it="Cerca nel regolamento..."
 							autocomplete="off"
 							aria-label="Search regulations"
 						/>
 					</div>
 					<button type="button" id="printRegBtn" class="reg-print-btn">
-						Print / PDF
+						<span data-l="en">Print / PDF</span>
+						<span data-l="it">Stampa / PDF</span>
 					</button>
 				</div>
 			</header>
 
 			<!-- Mobile Collapsible TOC -->
 			<details class="toc-mobile">
-				<summary>Table of Contents</summary>
+				<summary><span data-l="en">Table of Contents</span><span data-l="it">Indice</span></summary>
 				<div class="toc-mobile-body">
 					{tocSections.map((sec) => (
 						<div class="toc-group">
-							<a href={`#${sec.id}`} class="toc-section-link">{sec.label}</a>
+							<a href={`#${sec.id}`} class="toc-section-link" data-jump={sec.id}>
+								<span data-l="en">{sec.label}</span>
+								<span data-l="it">{sec.labelIt}</span>
+							</a>
 							{sec.articles.length > 0 && (
 								<ul class="toc-list">
 									{sec.articles.map((art) => (
 										<li>
-											<a href={`#art-${art.num}`} class="toc-art-link">
+											<a href={`#art-${art.num}`} class="toc-art-link" data-jump={`art-${art.num}`}>
 												<span class="toc-art-num">{String(art.num).padStart(2, "0")}</span>
-												<span>{art.title}</span>
+												<span><span data-l="en">{art.title}</span><span data-l="it">{art.titleIt}</span></span>
 											</a>
 										</li>
 									))}
@@ -241,12 +264,13 @@ const superLicencePoints = [
 				<!-- Desktop Sticky TOC -->
 				<aside class="reg-sidebar" aria-label="Table of contents">
 					<div class="toc-card">
-						<p class="toc-title">Table of Contents</p>
+						<p class="toc-title"><span data-l="en">Table of Contents</span><span data-l="it">Indice</span></p>
 						<nav class="toc-nav" id="tocNav">
 							{tocSections.map((sec) => (
 								<div class="toc-group">
 									<a href={`#${sec.id}`} class="toc-section-link" data-target={sec.id}>
-										{sec.label}
+										<span data-l="en">{sec.label}</span>
+										<span data-l="it">{sec.labelIt}</span>
 									</a>
 									{sec.articles.length > 0 && (
 										<ul class="toc-list">
@@ -254,7 +278,7 @@ const superLicencePoints = [
 												<li>
 													<a href={`#art-${art.num}`} class="toc-art-link" data-target={`art-${art.num}`}>
 														<span class="toc-art-num">{String(art.num).padStart(2, "0")}</span>
-														<span>{art.title}</span>
+														<span><span data-l="en">{art.title}</span><span data-l="it">{art.titleIt}</span></span>
 													</a>
 												</li>
 											))}
@@ -269,8 +293,11 @@ const superLicencePoints = [
 				<!-- Document Content -->
 				<div class="reg-content" id="regContent">
 					<div class="reg-search-empty" id="regSearchEmpty" hidden>
-						No articles match your search.
+						<span data-l="en">No articles match your search.</span>
+						<span data-l="it">Nessun articolo corrisponde alla ricerca.</span>
 					</div>
+
+					<div id="regContentEn" data-l="en">
 
 					<!-- Disclaimer -->
 					<div class="reg-disclaimer">
@@ -968,6 +995,9 @@ const superLicencePoints = [
 							</ol>
 						</article>
 					</section>
+					</div>
+
+					<div id="regContentIt" data-l="it" set:html={regulationsItHtml} />
 				</div>
 			</div>
 		</div>
@@ -979,12 +1009,15 @@ const superLicencePoints = [
 			<div class="footer-brand">
 				Reborn <span>Racing</span>
 			</div>
-			<p class="footer-meta">2027 · Assetto Corsa League</p>
+			<p class="footer-meta">
+				<span data-l="en">2027 · Assetto Corsa League</span>
+				<span data-l="it">2027 · Lega Assetto Corsa</span>
+			</p>
 		</div>
 	</footer>
 </Layout>
 
-<style>
+<style is:global>
 	/* ════════════════ NAV (matches index.astro & drivers.astro) ════════════════ */
 	.nav {
 		position: fixed;
@@ -998,14 +1031,14 @@ const superLicencePoints = [
 		-webkit-backdrop-filter: blur(20px);
 	}
 	.nav-inner {
-		max-width: 1340px;
+		max-width: 1460px;
 		margin: 0 auto;
-		padding: 0 36px;
+		padding: 0 32px;
 		height: 84px;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 24px;
+		gap: 20px;
 	}
 	.nav-brand {
 		display: flex;
@@ -1260,6 +1293,7 @@ const superLicencePoints = [
 		top: 108px;
 		max-height: calc(100vh - 132px);
 		overflow-y: auto;
+		overscroll-behavior: contain;
 	}
 	.reg-sidebar::-webkit-scrollbar {
 		width: 5px;
@@ -1972,23 +2006,49 @@ const superLicencePoints = [
 		window.print();
 	});
 
+	// Helper to find the active-language section/article element
+	const getLang = () => (document.documentElement.dataset.lang === "it" ? "it" : "en");
+	const getTargetEl = (key: string): HTMLElement | null => {
+		const isIt = getLang() === "it";
+		return document.getElementById(isIt ? `it-${key}` : key);
+	};
+	const getActiveContainer = () =>
+		document.getElementById(getLang() === "it" ? "regContentIt" : "regContentEn");
+
 	// Temporary 2.6s red highlight pulse when jumping to an article
 	function flashArticle(hash: string) {
 		if (!hash.startsWith("#art-")) return;
-		const el = document.getElementById(hash.slice(1));
+		const el = getTargetEl(hash.slice(1));
 		if (!el) return;
 		el.classList.remove("is-flash");
 		void el.offsetWidth;
 		el.classList.add("is-flash");
 	}
-	document.querySelectorAll<HTMLAnchorElement>('a[href^="#art-"]').forEach((a) => {
-		a.addEventListener("click", () => {
+	document.querySelectorAll<HTMLAnchorElement>('a[href^="#art-"], a[href^="#section-"], a[href="#quick-word"]').forEach((a) => {
+		a.addEventListener("click", (e) => {
 			const href = a.getAttribute("href");
-			if (href) setTimeout(() => flashArticle(href), 60);
+			if (!href) return;
+			const key = href.slice(1);
+			if (getLang() === "it") {
+				const itEl = document.getElementById(`it-${key}`);
+				if (itEl) {
+					e.preventDefault();
+					history.replaceState(null, "", href);
+					itEl.scrollIntoView({ behavior: "smooth", block: "start" });
+				}
+			}
+			if (href.startsWith("#art-")) {
+				setTimeout(() => flashArticle(href), 80);
+			}
 		});
 	});
 	if (window.location.hash.startsWith("#art-")) {
-		setTimeout(() => flashArticle(window.location.hash), 120);
+		const key = window.location.hash.slice(1);
+		const el = getTargetEl(key);
+		if (el && getLang() === "it") {
+			setTimeout(() => el.scrollIntoView({ block: "start" }), 60);
+		}
+		setTimeout(() => flashArticle(window.location.hash), 140);
 	}
 
 	// Copy direct anchor link button on each article
@@ -1999,7 +2059,7 @@ const superLicencePoints = [
 			try {
 				await navigator.clipboard.writeText(url);
 				btn.classList.add("is-copied");
-				btn.textContent = "Copied";
+				btn.textContent = getLang() === "it" ? "Copiato" : "Copied";
 				setTimeout(() => {
 					btn.classList.remove("is-copied");
 					btn.textContent = "#";
@@ -2010,19 +2070,20 @@ const superLicencePoints = [
 		});
 	});
 
-	// Instant search across all articles and intro
+	// Instant search across all articles and intro (active language)
 	const searchInput = document.getElementById("regSearch") as HTMLInputElement | null;
-	const sections = Array.from(document.querySelectorAll<HTMLElement>(".reg-section"));
 	const emptyEl = document.getElementById("regSearchEmpty") as HTMLElement | null;
 
-	searchInput?.addEventListener("input", () => {
-		const q = searchInput.value.trim().toLowerCase();
+	function runSearch() {
+		const q = (searchInput?.value ?? "").trim().toLowerCase();
+		const container = getActiveContainer();
+		if (!container) return;
+		const sections = Array.from(container.querySelectorAll<HTMLElement>(".reg-section"));
 		let visibleSections = 0;
 
 		sections.forEach((sec) => {
 			const articles = Array.from(sec.querySelectorAll<HTMLElement>(".reg-article"));
 			if (articles.length === 0) {
-				// Quick Word intro section
 				const match = !q || (sec.textContent ?? "").toLowerCase().includes(q);
 				sec.hidden = !match;
 				if (match) visibleSections += 1;
@@ -2039,25 +2100,29 @@ const superLicencePoints = [
 		});
 
 		if (emptyEl) emptyEl.hidden = visibleSections > 0;
-	});
+	}
+	searchInput?.addEventListener("input", runSearch);
 
 	// Scroll-spy for desktop TOC (highlights parent section + active article and keeps it in view)
 	const sidebar = document.querySelector<HTMLElement>(".reg-sidebar");
 	const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("#tocNav [data-target]"));
-	const targetEls = tocLinks
-		.map((link) => ({
-			link,
-			el: document.getElementById(link.dataset.target ?? ""),
-		}))
-		.filter((item): item is { link: HTMLAnchorElement; el: HTMLElement } => item.el !== null);
 
-	if (targetEls.length > 0) {
+	if (tocLinks.length > 0) {
 		let lastActive: HTMLAnchorElement | null = null;
-		const updateToc = () => {
+		const updateSidebarHeight = () => {
+			if (!sidebar) return;
+			const top = Math.max(108, sidebar.getBoundingClientRect().top);
+			const available = Math.max(200, window.innerHeight - top - 24);
+			sidebar.style.maxHeight = `${available}px`;
+		};
+		const updateToc = (force = false) => {
+			updateSidebarHeight();
 			const probe = Math.min(Math.max(window.innerHeight * 0.36, 220), 360);
 			let active: HTMLAnchorElement | null = null;
-			for (const { link, el } of targetEls) {
-				if (el.hidden) continue;
+			for (const link of tocLinks) {
+				const key = link.dataset.target ?? "";
+				const el = getTargetEl(key);
+				if (!el || el.hidden) continue;
 				const r = el.getBoundingClientRect();
 				if (r.top <= probe) {
 					active = link;
@@ -2065,14 +2130,15 @@ const superLicencePoints = [
 			}
 			// If scrolled to the very bottom, activate the last visible item
 			if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-				for (let i = targetEls.length - 1; i >= 0; i--) {
-					if (!targetEls[i].el.hidden) {
-						active = targetEls[i].link;
+				for (let i = tocLinks.length - 1; i >= 0; i--) {
+					const el = getTargetEl(tocLinks[i].dataset.target ?? "");
+					if (el && !el.hidden) {
+						active = tocLinks[i];
 						break;
 					}
 				}
 			}
-			if (active === lastActive) return;
+			if (!force && active === lastActive) return;
 			lastActive = active;
 
 			const activeGroup = active?.closest(".toc-group") ?? null;
@@ -2094,7 +2160,12 @@ const superLicencePoints = [
 				}
 			}
 		};
-		updateToc();
-		window.addEventListener("scroll", updateToc, { passive: true });
+		updateToc(true);
+		window.addEventListener("scroll", () => updateToc(false), { passive: true });
+		window.addEventListener("resize", updateSidebarHeight, { passive: true });
+		window.addEventListener("rr:langchange", () => {
+			runSearch();
+			updateToc(true);
+		});
 	}
 </script>

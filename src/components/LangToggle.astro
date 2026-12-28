@@ -1,0 +1,102 @@
+---
+// Compact EN | IT language toggle pill matching .nav-utils height/style
+---
+
+<div class="lang-toggle" role="group" aria-label="Language switcher">
+	<button
+		type="button"
+		class="lang-btn"
+		data-set-lang="en"
+		aria-label="English"
+		title="English"
+	>
+		EN
+	</button>
+	<span class="lang-sep" aria-hidden="true">|</span>
+	<button
+		type="button"
+		class="lang-btn"
+		data-set-lang="it"
+		aria-label="Italiano"
+		title="Italiano"
+	>
+		IT
+	</button>
+</div>
+
+<style>
+	.lang-toggle {
+		display: inline-flex;
+		align-items: center;
+		height: 40px;
+		padding: 0 4px;
+		border-radius: 6px;
+		background: rgba(255, 255, 255, 0.05);
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		flex-shrink: 0;
+	}
+	.lang-btn {
+		height: 30px;
+		padding: 0 9px;
+		border: none;
+		border-radius: 4px;
+		background: transparent;
+		color: var(--grey-mid);
+		font-family: var(--font-cond);
+		font-size: 15px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		cursor: pointer;
+		transition: color 0.18s, background 0.18s;
+	}
+	.lang-btn:hover {
+		color: #ffffff;
+	}
+	.lang-sep {
+		color: rgba(255, 255, 255, 0.18);
+		font-family: var(--font-cond);
+		font-size: 13px;
+		user-select: none;
+	}
+	:global(html[data-lang="en"]) .lang-btn[data-set-lang="en"],
+	:global(html[data-lang="it"]) .lang-btn[data-set-lang="it"] {
+		background: var(--red);
+		color: #ffffff;
+	}
+</style>
+
+<script>
+	function applyLang(lang: "en" | "it") {
+		document.documentElement.dataset.lang = lang;
+		document.documentElement.lang = lang;
+		try {
+			localStorage.setItem("rr_lang", lang);
+		} catch {}
+
+		// Update dynamic placeholders if present
+		document
+			.querySelectorAll<HTMLInputElement>("[data-placeholder-en][data-placeholder-it]")
+			.forEach((el) => {
+				el.placeholder = lang === "it" ? el.dataset.placeholderIt! : el.dataset.placeholderEn!;
+			});
+
+		// Update aria-pressed on toggle buttons
+		document.querySelectorAll<HTMLButtonElement>(".lang-btn[data-set-lang]").forEach((btn) => {
+			btn.setAttribute("aria-pressed", String(btn.dataset.setLang === lang));
+		});
+
+		window.dispatchEvent(new CustomEvent("rr:langchange", { detail: { lang } }));
+	}
+
+	const initial: "en" | "it" =
+		document.documentElement.dataset.lang === "it" ? "it" : "en";
+	applyLang(initial);
+
+	document.querySelectorAll<HTMLButtonElement>(".lang-btn[data-set-lang]").forEach((btn) => {
+		btn.addEventListener("click", () => {
+			const next = btn.dataset.setLang === "it" ? "it" : "en";
+			applyLang(next);
+		});
+	});
+</script>
