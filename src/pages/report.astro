@@ -1,0 +1,2211 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ServerStatus from "../components/ServerStatus.astro";
+import LangToggle from "../components/LangToggle.astro";
+
+const IGNORED_DRIVERS = new Set(["race director", "safety car"]);
+
+// Auto-discover the newest championship on ACSM (including a brand-new season with 0 rounds raced)
+interface ActiveChampionship {
+	id: string;
+	label: string;
+	seasonNumber: number;
+	registeredDrivers: string[];
+}
+
+async function fetchNewestChampionship(): Promise<ActiveChampionship> {
+	const fallback: ActiveChampionship = {
+		id: "60694752-c7ce-4108-b149-af709f973675",
+		label: "Season 6",
+		seasonNumber: 6,
+		registeredDrivers: [],
+	};
+	try {
+		const listRes = await fetch("https://ac.rebornracing.com/championships", {
+			signal: AbortSignal.timeout(8000),
+		});
+		if (!listRes.ok) return fallback;
+		const listHtml = await listRes.text();
+		const ids = Array.from(
+			new Set(Array.from(listHtml.matchAll(/href="\/championship\/([0-9a-f-]+)"/gi), (m) => m[1]))
+		);
+		if (ids.length === 0) return fallback;
+
+		const metas = (
+			await Promise.all(
+				ids.map(async (id) => {
+					try {
+						const res = await fetch(`https://ac.rebornracing.com/championship/${id}`, {
+							signal: AbortSignal.timeout(8000),
+						});
+						if (!res.ok) return null;
+						const html = await res.text();
+						const titleMatch = html.match(/<title>([\s\S]*?)\s*\/\s*Reborn Racing<\/title>/i);
+						const rawName = (titleMatch?.[1] ?? "").replace(/\s+/g, " ").trim();
+						const numMatch = rawName.match(/Season\s+(\d+)/i);
+						const seasonNumber = numMatch ? parseInt(numMatch[1], 10) : 0;
+						const label = numMatch ? `Season ${seasonNumber}` : rawName || "Championship";
+						return { id, label, seasonNumber };
+					} catch {
+						return null;
+					}
+				})
+			)
+		).filter((m): m is { id: string; label: string; seasonNumber: number } => m !== null);
+
+		if (metas.length === 0) return fallback;
+		metas.sort((a, b) => b.seasonNumber - a.seasonNumber);
+		const newest = metas[0];
+
+		// Fetch registered entrants for the newest championship
+		let registeredDrivers: string[] = [];
+		try {
+			const expRes = await fetch(
+				`https://ac.rebornracing.com/championship/${newest.id}/export`,
+				{ signal: AbortSignal.timeout(12000) }
+			);
+			if (expRes.ok) {
+				const data = await expRes.json();
+				const names = new Set<string>();
+				for (const cls of Array.isArray(data?.Classes) ? data.Classes : []) {
+					const entrants =
+						cls?.Entrants && typeof cls.Entrants === "object"
+							? Object.values(cls.Entrants)
+							: [];
+					for (const ent of entrants as { Name?: string }[]) {
+						const n = String(ent?.Name ?? "").trim();
+						if (n && !IGNORED_DRIVERS.has(n.toLowerCase())) names.add(n);
+					}
+				}
+				registeredDrivers = Array.from(names).sort((a, b) => a.localeCompare(b));
+			}
+		} catch {}
+
+		return { ...newest, registeredDrivers };
+	} catch {
+		return fallback;
+	}
+}
+
+const activeChamp = await fetchNewestChampionship();
+const registeredDrivers = activeChamp.registeredDrivers;
+
+const reportEndpoint =
+	import.meta.env.PUBLIC_REPORT_API_URL || "https://api.rebornracing.com/report";
+---
+
+<Layout
+	title="Incident Report · Reborn Racing"
+	description="Submit an official FIA Incident Report for Reborn Racing — upload your .acreplay clip within 48 hours of session end."
+>
+	<!-- ══════════════════════════ NAV ══════════════════════════ -->
+	<nav class="nav">
+		<div class="nav-inner">
+			<a href="/" class="nav-brand">
+				<span class="nav-brand-name">
+					<span class="nav-brand-reborn">Reborn</span>
+					<span class="nav-brand-racing">Racing</span>
+				</span>
+			</a>
+			<button
+				class="mobile-toggle"
+				aria-label="Toggle Menu"
+				aria-expanded="false"
+			>
+				<span class="hamburger"></span>
+			</button>
+			<div class="nav-links">
+				<a href="/#about" class="nav-link"><span data-l="en">About Us</span><span data-l="it">Chi Siamo</span></a>
+				<a href="/#car" class="nav-link"><span data-l="en">Car</span><span data-l="it">Auto</span></a>
+				<a href="/#format" class="nav-link"><span data-l="en">Format</span><span data-l="it">Format</span></a>
+				<a href="/#calendar" class="nav-link"><span data-l="en">Calendar</span><span data-l="it">Calendario</span></a>
+				<a href="/#standings" class="nav-link"><span data-l="en">Standings</span><span data-l="it">Classifica</span></a>
+				<a href="/#hall-of-fame" class="nav-link"><span data-l="en">Hall of Fame</span><span data-l="it">Albo d'Oro</span></a>
+				<a href="/regulations" class="nav-link"><span data-l="en">Regulations</span><span data-l="it">Regolamento</span></a>
+				<div class="nav-utils">
+					<LangToggle />
+					<ServerStatus />
+					<a
+						href="https://rebornracing.com/discord"
+						class="nav-discord"
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label="Join Discord"
+						title="Join Discord"
+					>
+						<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+							<path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+						</svg>
+					</a>
+				</div>
+			</div>
+		</div>
+	</nav>
+
+	<!-- ══════════════════════════ MAIN ══════════════════════════ -->
+	<main class="rep-page">
+		<div class="rep-wrap">
+			<header class="rep-head">
+				<p class="label">
+					<span data-l="en">FIA Stewarding · Official Submission</span>
+					<span data-l="it">Commissari FIA · Invio Ufficiale</span>
+				</p>
+				<h1 class="rep-title">
+					<span data-l="en">Incident <span>Report</span></span>
+					<span data-l="it">Segnalazione <span>Incidente</span></span>
+				</h1>
+				<p class="rep-sub">
+					<span data-l="en">
+						Use this form to report a race incident. Only one incident per report — see <a href="/regulations#art-28" class="rep-link">Article 28</a> of the Sporting Regulations.
+					</span>
+					<span data-l="it">
+						Usa questo modulo per segnalare un incidente di gara. Un solo incidente per segnalazione — vedi l'<a href="/regulations#art-28" class="rep-link">Articolo 28</a> del Regolamento Sportivo.
+					</span>
+				</p>
+			</header>
+
+			<!-- Live 48-Hour Deadline Banner -->
+			<section class="deadline-card" id="deadlineCard" aria-live="polite">
+				<div class="deadline-top">
+					<div class="deadline-status">
+						<span class="deadline-dot is-loading" id="deadlineDot" aria-hidden="true"></span>
+						<span class="deadline-badge" id="deadlineBadge">
+							<span data-l="en">Checking latest session end time…</span>
+							<span data-l="it">Verifica orario fine ultima sessione…</span>
+						</span>
+					</div>
+					<span class="deadline-countdown" id="deadlineCountdown"></span>
+				</div>
+
+				<div class="deadline-times" id="deadlineTimes" hidden>
+					<div class="deadline-time-box">
+						<span class="dt-label">
+							<span data-l="en">Selected Event</span>
+							<span data-l="it">Evento Selezionato</span>
+						</span>
+						<strong class="dt-value" id="dtEventName">—</strong>
+					</div>
+					<div class="deadline-time-box">
+						<span class="dt-label">
+							<span data-l="en">Session Ended</span>
+							<span data-l="it">Fine Sessione</span>
+						</span>
+						<strong class="dt-value" id="dtSessionEnd">—</strong>
+					</div>
+					<div class="deadline-time-box">
+						<span class="dt-label">
+							<span data-l="en">48h Report Deadline</span>
+							<span data-l="it">Scadenza Segnalazioni (48h)</span>
+						</span>
+						<strong class="dt-value dt-value--accent" id="dtDeadline">—</strong>
+					</div>
+				</div>
+
+				<p class="deadline-rule">
+					<span data-l="en">
+						<strong>48-Hour Rule:</strong> Drivers have exactly <strong>48 hours</strong> from the session end time to submit an incident report. Reports submitted after this deadline will not be reviewed under any circumstances.
+					</span>
+					<span data-l="it">
+						<strong>Regola delle 48 ore:</strong> I piloti hanno esattamente <strong>48 ore</strong> dall'orario di fine sessione per inviare una segnalazione. Le segnalazioni inviate dopo tale scadenza non verranno esaminate in nessuna circostanza.
+					</span>
+				</p>
+			</section>
+
+			<!-- Form Card -->
+			<section class="rep-card" id="reportFormCard">
+				<form
+					id="incidentForm"
+					class="rep-form"
+					data-endpoint={reportEndpoint}
+					data-champ-id={activeChamp.id}
+					data-champ-label={activeChamp.label}
+					data-registered-drivers={JSON.stringify(registeredDrivers)}
+					novalidate
+				>
+					<!-- Invisible anti-bot honeypot -->
+					<div class="hp-field" aria-hidden="true">
+						<label for="website">Website</label>
+						<input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+					</div>
+
+					<input type="hidden" name="round" id="hiddenRound" value="" />
+					<input type="hidden" name="deadlineIso" id="hiddenDeadlineIso" value="" />
+					<input type="hidden" name="eventLabel" id="hiddenEventLabel" value="" />
+
+					<!-- Row 1: Driver Name + Auto-detected Round / Track -->
+					<div class="form-grid-2">
+						<div class="field">
+							<label for="driverNameSearch" class="field-label">
+								<span data-l="en">Your Driver Name</span>
+								<span data-l="it">Il Tuo Nome Pilota</span>
+								<span class="req">*</span>
+							</label>
+							<div class="custom-select" id="driverNameSelectWrap">
+								<input type="hidden" id="driverName" name="driverName" value="" required />
+								<div class="combobox-input-wrap">
+									<input
+										type="text"
+										id="driverNameSearch"
+										class="field-input combobox-input"
+										autocomplete="off"
+										role="combobox"
+										aria-autocomplete="list"
+										aria-expanded="false"
+										aria-controls="driverNameMenu"
+										placeholder="Type or select your driver name…"
+										data-placeholder-en="Type or select your driver name…"
+										data-placeholder-it="Scrivi o seleziona il tuo nome pilota…"
+									/>
+									<svg class="custom-select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+										<polyline points="6 9 12 15 18 9"></polyline>
+									</svg>
+								</div>
+								<ul class="custom-select-menu" id="driverNameMenu" role="listbox" hidden>
+									{registeredDrivers.map((name) => (
+										<li role="option" data-value={name}>{name}</li>
+									))}
+								</ul>
+							</div>
+						</div>
+
+						<div class="field">
+							<span class="field-label">
+								<span data-l="en">Round / Track</span>
+								<span data-l="it">Round / Circuito</span>
+								<span class="opt">(<span data-l="en">auto-selected</span><span data-l="it">automatico</span>)</span>
+							</span>
+							<div class="field-readonly" id="roundDisplay" aria-live="polite">
+								<span class="field-readonly-text" id="roundDisplayText">
+									<span data-l="en">Detecting latest round…</span>
+									<span data-l="it">Rilevamento ultimo round…</span>
+								</span>
+								<span class="auto-pill">ACSM</span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Row 2: Session -->
+					<div class="field">
+						<span class="field-label">
+							<span data-l="en">In which session did the incident occur?</span>
+							<span data-l="it">In quale sessione è avvenuto l'incidente?</span>
+							<span class="req">*</span>
+						</span>
+						<div class="session-group" role="radiogroup" aria-label="Session">
+							<label class="session-opt">
+								<input type="radio" name="session" value="Qualifying" required />
+								<span><span data-l="en">Qualifying</span><span data-l="it">Qualifiche</span></span>
+							</label>
+							<label class="session-opt">
+								<input type="radio" name="session" value="Feature Race" required checked />
+								<span><span data-l="en">Feature Race</span><span data-l="it">Gara Principale</span></span>
+							</label>
+							<label class="session-opt">
+								<input type="radio" name="session" value="Sprint Race" required />
+								<span>Sprint Race</span>
+							</label>
+						</div>
+					</div>
+
+					<!-- Row 3: Lap + Turn + Driver(s) Involved -->
+					<div class="form-grid-3">
+						<div class="field">
+							<label for="lap" class="field-label">
+								<span data-l="en">Lap</span>
+								<span data-l="it">Giro</span>
+								<span class="req">*</span>
+							</label>
+							<input
+								type="text"
+								id="lap"
+								name="lap"
+								class="field-input"
+								required
+								maxlength="20"
+								inputmode="numeric"
+								placeholder="e.g. 7"
+								data-placeholder-en="e.g. 7"
+								data-placeholder-it="es. 7"
+							/>
+						</div>
+
+						<div class="field">
+							<label for="turn" class="field-label">
+								<span data-l="en">Turn</span>
+								<span data-l="it">Curva</span>
+								<span class="req">*</span>
+							</label>
+							<input
+								type="text"
+								id="turn"
+								name="turn"
+								class="field-input"
+								required
+								maxlength="60"
+								placeholder="e.g. Turn 4"
+								data-placeholder-en="e.g. Turn 4"
+								data-placeholder-it="es. Curva 4"
+							/>
+						</div>
+
+						<div class="field">
+							<label for="involvedSearch" class="field-label">
+								<span data-l="en">Driver(s) Involved</span>
+								<span data-l="it">Piloti Coinvolti</span>
+								<span class="req">*</span>
+							</label>
+							<div class="custom-select" id="involvedSelectWrap">
+								<input type="hidden" id="involvedDrivers" name="involvedDrivers" value="" required />
+								<div class="combobox-input-wrap">
+									<input
+										type="text"
+										id="involvedSearch"
+										class="field-input combobox-input"
+										autocomplete="off"
+										role="combobox"
+										aria-autocomplete="list"
+										aria-expanded="false"
+										aria-controls="involvedMenu"
+										placeholder="Type or select driver involved…"
+										data-placeholder-en="Type or select driver involved…"
+										data-placeholder-it="Scrivi o aggiungi pilota coinvolto…"
+									/>
+									<svg class="custom-select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+										<polyline points="6 9 12 15 18 9"></polyline>
+									</svg>
+								</div>
+								<ul class="custom-select-menu" id="involvedMenu" role="listbox" hidden>
+									{registeredDrivers.map((name) => (
+										<li role="option" data-value={name}>{name}</li>
+									))}
+								</ul>
+							</div>
+							<div class="involved-chips" id="involvedChips" aria-live="polite"></div>
+						</div>
+					</div>
+
+					<!-- Row 4: Short Description -->
+					<div class="field">
+						<div class="field-label-row">
+							<label for="description" class="field-label">
+								<span data-l="en">Shortly describe the incident from your perspective</span>
+								<span data-l="it">Descrivi brevemente l'incidente dal tuo punto di vista</span>
+								<span class="req">*</span>
+							</label>
+							<span class="char-count" id="descCount">0 / 2000</span>
+						</div>
+						<textarea
+							id="description"
+							name="description"
+							class="field-input field-textarea"
+							rows="5"
+							required
+							maxlength="2000"
+							placeholder="Describe what happened, braking points, overlap, and consequences..."
+							data-placeholder-en="Describe what happened, braking points, overlap, and consequences..."
+							data-placeholder-it="Descrivi cosa è successo, punti di frenata, sovrapposizione e conseguenze..."
+						></textarea>
+					</div>
+
+					<!-- Row 5: Clip Upload -->
+					<div class="field">
+						<label for="clipInput" class="field-label">
+							<span data-l="en">Clip of the incident (.acreplay)</span>
+							<span data-l="it">Clip dell'incidente (.acreplay)</span>
+							<span class="req">*</span>
+						</label>
+
+						<div class="clip-guidelines">
+							<p data-l="en">
+								Submit an <code>.acreplay</code> clip taken directly from the game that is <strong>no longer than 1 minute</strong> and contains <strong>only footage of the incident in question</strong>. Your file is automatically zipped in your browser before upload.
+							</p>
+							<p data-l="it">
+								Invia una clip <code>.acreplay</code> registrata direttamente dal gioco di durata <strong>non superiore a 1 minuto</strong>, contenente <strong>solo l'incidente in questione</strong>. Il file viene compresso automaticamente in <code>.zip</code> nel browser prima dell'invio.
+							</p>
+							<p class="clip-guidelines-sub" data-l="en">
+								If you don't know how to obtain or cut an in-game replay, ask an Admin / Moderator on Discord. Clips exceeding the time limit or not conforming to the guidelines will be ignored.
+							</p>
+							<p class="clip-guidelines-sub" data-l="it">
+								Se non sai come ottenere o tagliare un replay in gioco, chiedi a un Amministratore / Moderatore su Discord. Le clip che superano il limite di tempo o non rispettano le linee guida verranno ignorate.
+							</p>
+						</div>
+
+						<div class="dropzone" id="clipDropzone">
+							<input
+								type="file"
+								id="clipInput"
+								name="clip"
+								accept=".acreplay,.zip"
+								required
+								class="dropzone-input"
+							/>
+							<div class="dropzone-idle" id="dropzoneIdle">
+								<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+									<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+									<polyline points="17 8 12 3 7 8"></polyline>
+									<line x1="12" y1="3" x2="12" y2="15"></line>
+								</svg>
+								<p class="dropzone-cta">
+									<span data-l="en">Drop your <code>.acreplay</code> file here, or <strong>click to browse</strong></span>
+									<span data-l="it">Trascina qui il file <code>.acreplay</code>, oppure <strong>clicca per selezionare</strong></span>
+								</p>
+								<p class="dropzone-hint">
+									<span data-l="en">Accepts .acreplay or .zip · Auto-compressed before upload</span>
+									<span data-l="it">Accetta .acreplay o .zip · Compressione automatica prima dell'invio</span>
+								</p>
+							</div>
+							<div class="dropzone-selected" id="dropzoneSelected" hidden>
+								<div class="file-meta">
+									<strong id="selectedFileName">clip.acreplay</strong>
+									<span id="selectedFileSize">0 MB</span>
+								</div>
+								<button type="button" id="clearFileBtn" class="clear-file-btn">
+									<span data-l="en">Change file</span>
+									<span data-l="it">Cambia file</span>
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<!-- Error banner -->
+					<div class="form-error" id="formError" role="alert" hidden></div>
+
+					<!-- Submit bar -->
+					<div class="form-footer">
+						<p class="form-note">
+							<span data-l="en">Delivered directly to FIA Officials for review.</span>
+							<span data-l="it">Inviato direttamente ai Commissari FIA per la revisione.</span>
+						</p>
+						<button type="submit" id="submitBtn" class="submit-btn">
+							<span id="submitBtnText">
+								<span data-l="en">Submit Incident Report</span>
+								<span data-l="it">Invia Segnalazione</span>
+							</span>
+						</button>
+					</div>
+				</form>
+
+				<!-- Success Panel -->
+				<div class="rep-success" id="reportSuccess" hidden>
+					<div class="success-icon" aria-hidden="true">✓</div>
+					<h2 class="success-title">
+						<span data-l="en">Report Submitted</span>
+						<span data-l="it">Segnalazione Inviata</span>
+					</h2>
+					<p class="success-id">
+						<span data-l="en">Reference ID:</span>
+						<span data-l="it">Codice Riferimento:</span>
+						<strong id="successReportId">#RR-00000000-0000</strong>
+					</p>
+					<p class="success-desc" id="successSummary"></p>
+					<button type="button" id="submitAnotherBtn" class="submit-btn">
+						<span data-l="en">Submit Another Report</span>
+						<span data-l="it">Invia un'Altra Segnalazione</span>
+					</button>
+				</div>
+			</section>
+		</div>
+	</main>
+
+	<!-- ══════════════════════════ FOOTER ══════════════════════════ -->
+	<footer class="footer">
+		<div class="footer-inner">
+			<div class="footer-brand">
+				Reborn <span>Racing</span>
+			</div>
+			<p class="footer-meta">
+				<span data-l="en">2027 · Assetto Corsa League</span>
+				<span data-l="it">2027 · Lega Assetto Corsa</span>
+			</p>
+		</div>
+	</footer>
+</Layout>
+
+<style>
+	/* ════════════════ NAV (matches index/drivers/regulations) ════════════════ */
+	.nav {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 100;
+		background: rgba(8, 8, 9, 0.94);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
+	}
+	.nav-inner {
+		max-width: 1460px;
+		margin: 0 auto;
+		padding: 0 32px;
+		height: 84px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 20px;
+	}
+	.nav-brand {
+		display: flex;
+		align-items: center;
+		flex-shrink: 0;
+	}
+	.nav-brand-name {
+		font-family: var(--font-display);
+		font-size: 38px;
+		line-height: 0.85;
+		padding-top: 3px;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+	}
+	.nav-brand-reborn { color: #ffffff; }
+	.nav-brand-racing {
+		color: transparent;
+		-webkit-text-stroke: 1.6px var(--red);
+	}
+	.nav-links {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		gap: 18px;
+	}
+	.nav-links > .nav-link:first-child { margin-left: auto; }
+	.nav-links a {
+		font-family: var(--font-cond);
+		font-size: 19px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: #ffffff;
+		white-space: nowrap;
+		transition: color 0.2s;
+	}
+	.nav-links a:hover,
+	.nav-links a.is-active { color: var(--red); }
+	.nav-utils {
+		margin-left: auto;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+	.nav-discord {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		border-radius: 6px;
+		background: rgba(255, 255, 255, 0.05);
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		color: #ffffff !important;
+		transition: background 0.2s, border-color 0.2s, transform 0.2s;
+	}
+	.nav-discord:hover {
+		background: #5865f2;
+		border-color: #5865f2;
+		transform: translateY(-1px);
+	}
+	.mobile-toggle {
+		display: none;
+		background: transparent;
+		border: none;
+		cursor: pointer;
+		padding: 8px;
+		position: relative;
+		z-index: 200;
+	}
+	.hamburger {
+		display: block;
+		width: 24px;
+		height: 2px;
+		background: #ffffff;
+		position: relative;
+		transition: background 0.2s;
+	}
+	.hamburger::before,
+	.hamburger::after {
+		content: "";
+		position: absolute;
+		width: 24px;
+		height: 2px;
+		background: #ffffff;
+		left: 0;
+		transition: transform 0.3s, top 0.3s, bottom 0.3s;
+	}
+	.hamburger::before { top: -8px; }
+	.hamburger::after { bottom: -8px; }
+	.mobile-toggle[aria-expanded="true"] .hamburger { background: transparent; }
+	.mobile-toggle[aria-expanded="true"] .hamburger::before { transform: rotate(45deg); top: 0; }
+	.mobile-toggle[aria-expanded="true"] .hamburger::after { transform: rotate(-45deg); bottom: 0; }
+
+	/* ════════════════ PAGE ════════════════ */
+	.rep-page {
+		min-height: calc(100svh - 90px);
+		padding: 132px 0 110px;
+		background:
+			radial-gradient(ellipse 65% 38% at 50% 0%, rgba(232, 0, 45, 0.11), transparent 70%),
+			var(--bg);
+	}
+	.rep-wrap {
+		max-width: 1040px;
+		margin: 0 auto;
+		padding: 0 32px;
+	}
+	.rep-head {
+		margin-bottom: 32px;
+	}
+	.rep-title {
+		font-family: var(--font-display);
+		font-size: clamp(50px, 5.5vw, 76px);
+		line-height: 0.94;
+		letter-spacing: 0.03em;
+		color: #ffffff;
+		margin: 10px 0 0;
+	}
+	.rep-title [data-l] span { color: var(--red); }
+	.rep-sub {
+		margin-top: 14px;
+		font-size: 19px;
+		color: var(--grey-light);
+		line-height: 1.55;
+	}
+	.rep-link {
+		color: #ff4f6a;
+		text-decoration: underline;
+		text-decoration-color: rgba(232, 0, 45, 0.45);
+		text-underline-offset: 3px;
+	}
+	.rep-link:hover { color: #ffffff; }
+
+	/* ════════════════ DEADLINE CARD ════════════════ */
+	.deadline-card {
+		padding: 22px 26px;
+		margin-bottom: 26px;
+		background: var(--surface);
+		border: 1px solid var(--border-mid);
+		border-left: 4px solid var(--red);
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+	.deadline-card.is-open {
+		border-left-color: #22c55e;
+		background: linear-gradient(90deg, rgba(34, 197, 94, 0.08), var(--surface) 55%);
+	}
+	.deadline-card.is-closed {
+		border-left-color: #f59e0b;
+		background: linear-gradient(90deg, rgba(245, 158, 11, 0.09), var(--surface) 55%);
+	}
+	.deadline-card.is-preseason {
+		border-left-color: #38bdf8;
+		background: linear-gradient(90deg, rgba(56, 189, 248, 0.09), var(--surface) 55%);
+	}
+	.deadline-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 14px;
+		flex-wrap: wrap;
+	}
+	.deadline-status {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+	}
+	.deadline-dot {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		flex-shrink: 0;
+	}
+	.deadline-dot.is-loading {
+		background: var(--grey-mid);
+		animation: pulseDot 1.4s ease-in-out infinite;
+	}
+	.deadline-dot.is-open {
+		background: #22c55e;
+		box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
+		animation: pulseDot 1.8s ease-in-out infinite;
+	}
+	.deadline-dot.is-closed {
+		background: #f59e0b;
+		box-shadow: 0 0 8px rgba(245, 158, 11, 0.65);
+	}
+	.deadline-dot.is-preseason {
+		background: #38bdf8;
+		box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+	}
+	@keyframes pulseDot {
+		0%, 100% { opacity: 1; transform: scale(1); }
+		50% { opacity: 0.45; transform: scale(0.84); }
+	}
+	.deadline-badge {
+		font-family: var(--font-cond);
+		font-size: 21px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: #ffffff;
+	}
+	.deadline-countdown {
+		font-family: var(--font-cond);
+		font-size: 21px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #4ade80;
+		font-variant-numeric: tabular-nums;
+	}
+	.deadline-card.is-closed .deadline-countdown {
+		color: #fbbf24;
+	}
+	.deadline-card.is-preseason .deadline-countdown {
+		color: #7dd3fc;
+	}
+	.deadline-times {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 16px;
+		padding: 16px 18px;
+		background: rgba(8, 8, 9, 0.65);
+		border: 1px solid var(--border);
+	}
+	.deadline-time-box {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	.dt-label {
+		font-family: var(--font-cond);
+		font-size: 15px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--grey-mid);
+	}
+	.dt-value {
+		font-family: var(--font-cond);
+		font-size: 22px;
+		font-weight: 700;
+		letter-spacing: 0.03em;
+		color: #ffffff;
+		line-height: 1.2;
+	}
+	.dt-value--accent {
+		color: #fde047;
+	}
+	.deadline-rule {
+		font-size: 18px;
+		line-height: 1.55;
+		color: #dedee6;
+	}
+	.deadline-rule strong { color: #ffffff; }
+
+	/* ════════════════ FORM CARD ════════════════ */
+	.rep-card {
+		padding: 34px 36px;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-top: 3px solid var(--red);
+		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+	}
+	.rep-form {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+	.hp-field {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+	.form-grid-2 {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 20px;
+	}
+	.form-grid-3 {
+		display: grid;
+		grid-template-columns: 120px 1fr 1.3fr;
+		gap: 18px;
+	}
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: 9px;
+	}
+	.field-label-row {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+	}
+	.field-label {
+		font-family: var(--font-cond);
+		font-size: 21px;
+		font-weight: 700;
+		letter-spacing: 0.09em;
+		text-transform: uppercase;
+		color: #ffffff;
+	}
+	.req {
+		color: var(--red);
+		margin-left: 3px;
+	}
+	.opt {
+		font-size: 16px;
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		text-transform: none;
+		color: var(--grey-mid);
+		margin-left: 5px;
+	}
+	.char-count {
+		font-family: var(--font-cond);
+		font-size: 16px;
+		letter-spacing: 0.08em;
+		color: var(--grey-mid);
+		font-variant-numeric: tabular-nums;
+	}
+	.field-input {
+		width: 100%;
+		padding: 15px 18px;
+		background: var(--bg);
+		border: 1px solid var(--border-mid);
+		color: #ffffff;
+		font-family: var(--font-body);
+		font-size: 18.5px;
+		outline: none;
+		transition: border-color 0.2s, background 0.2s;
+	}
+	.field-input::placeholder { color: var(--grey); }
+	.field-input:focus {
+		border-color: var(--red);
+		background: #0c0c10;
+	}
+	[hidden] {
+		display: none !important;
+	}
+	.custom-select {
+		position: relative;
+	}
+	.combobox-input-wrap {
+		position: relative;
+		display: flex;
+		align-items: center;
+	}
+	.combobox-input {
+		padding-right: 44px;
+	}
+	.custom-select-chevron {
+		position: absolute;
+		right: 16px;
+		top: 50%;
+		transform: translateY(-50%);
+		pointer-events: none;
+		color: var(--grey-mid);
+		transition: transform 0.2s ease, color 0.2s ease;
+	}
+	.custom-select.is-open .combobox-input {
+		border-color: var(--red);
+		background: #0c0c10;
+	}
+	.custom-select.is-open .custom-select-chevron {
+		transform: translateY(-50%) rotate(180deg);
+		color: var(--red);
+	}
+	.custom-select-menu {
+		position: absolute;
+		top: calc(100% + 4px);
+		left: 0;
+		right: 0;
+		z-index: 60;
+		list-style: none;
+		margin: 0;
+		padding: 6px 0;
+		max-height: 260px;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		background: #0d0d12;
+		border: 1px solid rgba(255, 255, 255, 0.2);
+		border-top: 2px solid var(--red);
+		box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78);
+	}
+	.custom-select-menu :global(li) {
+		padding: 11px 16px;
+		font-family: var(--font-body);
+		font-size: 17.5px;
+		color: #e6e6ee;
+		cursor: pointer;
+		transition: background 0.12s, color 0.12s;
+	}
+	.custom-select-menu :global(li:hover),
+	.custom-select-menu :global(li.is-active),
+	.custom-select-menu :global(li.is-selected) {
+		background: rgba(232, 0, 45, 0.2);
+		color: #ffffff;
+	}
+	.custom-select-menu :global(li.is-empty) {
+		color: var(--grey-mid);
+		font-style: italic;
+		cursor: default;
+		background: transparent;
+	}
+	.involved-chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.involved-chips:empty {
+		display: none;
+	}
+	.involved-chips :global(.driver-chip) {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 5px 12px;
+		background: rgba(232, 0, 45, 0.14);
+		border: 1px solid rgba(232, 0, 45, 0.45);
+		color: #ffffff;
+		font-family: var(--font-cond);
+		font-size: 17px;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+	}
+	.involved-chips :global(.driver-chip button) {
+		background: transparent;
+		border: none;
+		color: #ff4f6a;
+		font-size: 18px;
+		line-height: 1;
+		cursor: pointer;
+		padding: 0 2px;
+	}
+	.involved-chips :global(.driver-chip button:hover) {
+		color: #ffffff;
+	}
+	.field-readonly {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		min-height: 58px;
+		padding: 13px 18px;
+		background: rgba(8, 8, 9, 0.72);
+		border: 1px solid var(--border);
+		color: #ffffff;
+	}
+	.field-readonly-text {
+		font-family: var(--font-cond);
+		font-size: 21px;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		color: #ffffff;
+	}
+	.auto-pill {
+		padding: 4px 10px;
+		border-radius: 3px;
+		background: rgba(232, 0, 45, 0.14);
+		border: 1px solid rgba(232, 0, 45, 0.4);
+		color: #ff4f6a;
+		font-family: var(--font-cond);
+		font-size: 14px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		flex-shrink: 0;
+	}
+	.field-textarea {
+		resize: vertical;
+		min-height: 140px;
+		line-height: 1.55;
+	}
+
+	/* Session segmented radios */
+	.session-group {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		border: 1px solid var(--border-mid);
+		background: var(--bg);
+	}
+	.session-opt {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 56px;
+		border-right: 1px solid var(--border);
+		cursor: pointer;
+		font-family: var(--font-cond);
+		font-size: 21px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--grey-light);
+		transition: background 0.2s, color 0.2s;
+	}
+	.session-opt:last-child { border-right: none; }
+	.session-opt input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.session-opt:hover {
+		background: rgba(255, 255, 255, 0.04);
+		color: #ffffff;
+	}
+	.session-opt:has(input:checked) {
+		background: var(--red);
+		color: #ffffff;
+	}
+
+	/* Clip guidelines & dropzone */
+	.clip-guidelines {
+		padding: 16px 20px;
+		background: rgba(255, 255, 255, 0.03);
+		border: 1px solid var(--border);
+		border-left: 3px solid var(--gold);
+		font-size: 17.5px;
+		line-height: 1.58;
+		color: #dedee6;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.clip-guidelines code {
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-size: 15.5px;
+		color: #ffffff;
+		background: rgba(255, 255, 255, 0.08);
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		padding: 1px 6px;
+		border-radius: 3px;
+	}
+	.clip-guidelines-sub {
+		font-size: 16.5px;
+		color: var(--grey-light);
+	}
+	.dropzone {
+		position: relative;
+		padding: 32px 24px;
+		background: var(--bg);
+		border: 2px dashed rgba(255, 255, 255, 0.22);
+		text-align: center;
+		cursor: pointer;
+		transition: border-color 0.2s, background 0.2s;
+	}
+	.dropzone:hover,
+	.dropzone.is-dragover {
+		border-color: var(--red);
+		background: rgba(232, 0, 45, 0.06);
+	}
+	.dropzone.has-file {
+		border-style: solid;
+		border-color: rgba(34, 197, 94, 0.55);
+		background: rgba(34, 197, 94, 0.06);
+		padding: 20px 22px;
+	}
+	.dropzone-input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		opacity: 0;
+		cursor: pointer;
+	}
+	.dropzone.has-file .dropzone-input {
+		pointer-events: none;
+	}
+	.dropzone-idle {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+		color: var(--grey-light);
+	}
+	.dropzone-idle svg { color: var(--red); }
+	.dropzone-cta {
+		font-size: 19px;
+		color: #ffffff;
+	}
+	.dropzone-cta strong { color: #ff4f6a; }
+	.dropzone-cta code {
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-size: 16.5px;
+		color: #ffffff;
+	}
+	.dropzone-hint {
+		font-family: var(--font-cond);
+		font-size: 16px;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--grey-mid);
+	}
+	.dropzone-selected {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		text-align: left;
+		flex-wrap: wrap;
+	}
+	.file-meta {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		min-width: 0;
+	}
+	.file-meta strong {
+		font-family: var(--font-cond);
+		font-size: 22px;
+		font-weight: 700;
+		color: #ffffff;
+		word-break: break-all;
+	}
+	.file-meta span {
+		font-family: var(--font-cond);
+		font-size: 17px;
+		letter-spacing: 0.08em;
+		color: #4ade80;
+		text-transform: uppercase;
+	}
+	.clear-file-btn {
+		padding: 10px 18px;
+		background: transparent;
+		border: 1px solid var(--border-mid);
+		color: #ffffff;
+		font-family: var(--font-cond);
+		font-size: 17px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		cursor: pointer;
+		transition: border-color 0.2s, background 0.2s;
+	}
+	.clear-file-btn:hover {
+		border-color: var(--red);
+		background: rgba(232, 0, 45, 0.14);
+	}
+
+	/* Error & Footer */
+	.form-error {
+		padding: 15px 20px;
+		background: rgba(232, 0, 45, 0.14);
+		border: 1px solid rgba(232, 0, 45, 0.55);
+		color: #fecaca;
+		font-size: 17.5px;
+		font-weight: 500;
+	}
+	.form-footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 18px;
+		flex-wrap: wrap;
+		padding-top: 12px;
+		border-top: 1px solid var(--border);
+	}
+	.form-note {
+		font-size: 17px;
+		color: var(--grey-mid);
+	}
+	.submit-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 16px 38px;
+		background: var(--red);
+		border: 1px solid var(--red);
+		color: #ffffff;
+		font-family: var(--font-cond);
+		font-size: 21px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		cursor: pointer;
+		transition: background 0.2s, transform 0.15s, opacity 0.2s;
+	}
+	.submit-btn:hover:not(:disabled) {
+		background: #ff123d;
+		transform: translateY(-1px);
+	}
+	.submit-btn:disabled {
+		opacity: 0.65;
+		cursor: wait;
+	}
+
+	/* Success State */
+	.rep-success {
+		text-align: center;
+		padding: 28px 16px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 14px;
+	}
+	.success-icon {
+		width: 64px;
+		height: 64px;
+		border-radius: 50%;
+		background: rgba(34, 197, 94, 0.16);
+		border: 2px solid #22c55e;
+		color: #4ade80;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 32px;
+		font-weight: 700;
+	}
+	.success-title {
+		font-family: var(--font-display);
+		font-size: 46px;
+		line-height: 1;
+		letter-spacing: 0.04em;
+		color: #ffffff;
+	}
+	.success-id {
+		font-family: var(--font-cond);
+		font-size: 20px;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--grey-light);
+	}
+	.success-id strong {
+		color: #4ade80;
+		margin-left: 6px;
+	}
+	.success-desc {
+		max-width: 560px;
+		font-size: 16.5px;
+		color: var(--grey-light);
+		line-height: 1.55;
+		margin-bottom: 10px;
+	}
+
+	/* ════════════════ FOOTER ════════════════ */
+	.footer {
+		border-top: 1px solid var(--border);
+		padding: 36px 0;
+		background: var(--bg);
+	}
+	.footer-inner {
+		max-width: 1460px;
+		margin: 0 auto;
+		padding: 0 32px;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 16px;
+		flex-wrap: wrap;
+	}
+	.footer-brand {
+		font-family: var(--font-display);
+		font-size: 28px;
+		letter-spacing: 0.08em;
+		color: #ffffff;
+	}
+	.footer-brand span { color: var(--red); }
+	.footer-meta {
+		font-family: var(--font-cond);
+		font-size: 15px;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--grey);
+	}
+
+	@media (max-width: 900px) {
+		.nav {
+			backdrop-filter: none;
+			-webkit-backdrop-filter: none;
+			background: rgba(8, 8, 9, 0.98);
+		}
+		.mobile-toggle { display: block; }
+		.nav-links {
+			position: fixed;
+			inset: 0;
+			background: rgba(8, 8, 9, 0.98);
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			gap: 32px;
+			transform: translateY(-100%);
+			transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.4s;
+			z-index: 150;
+			opacity: 0;
+			pointer-events: none;
+		}
+		.nav-links.is-open {
+			transform: translateY(0);
+			opacity: 1;
+			pointer-events: auto;
+		}
+		.nav-links > .nav-link:first-child,
+		.nav-utils { margin-left: 0; }
+		.nav-links a { font-size: 24px; }
+		.rep-wrap,
+		.footer-inner { padding: 0 20px; }
+		.rep-page { padding: 112px 0 72px; }
+		.rep-card { padding: 24px 20px; }
+		.deadline-times,
+		.form-grid-2,
+		.form-grid-3,
+		.session-group {
+			grid-template-columns: 1fr;
+		}
+		.session-opt {
+			border-right: none;
+			border-bottom: 1px solid var(--border);
+		}
+		.session-opt:last-child { border-bottom: none; }
+		.submit-btn { width: 100%; }
+	}
+</style>
+
+<script>
+	import { zipSingleFile } from "../lib/zip";
+
+	// Mobile nav toggle
+	const mobileToggle = document.querySelector<HTMLButtonElement>(".mobile-toggle");
+	const navLinks = document.querySelector<HTMLElement>(".nav-links");
+	if (mobileToggle && navLinks) {
+		mobileToggle.addEventListener("click", () => {
+			const open = mobileToggle.getAttribute("aria-expanded") === "true";
+			mobileToggle.setAttribute("aria-expanded", String(!open));
+			navLinks.classList.toggle("is-open", !open);
+		});
+		navLinks.querySelectorAll("a").forEach((a) => {
+			a.addEventListener("click", () => {
+				mobileToggle.setAttribute("aria-expanded", "false");
+				navLinks.classList.remove("is-open");
+			});
+		});
+	}
+
+	const isIt = () => document.documentElement.dataset.lang === "it";
+
+	const form = document.getElementById("incidentForm") as HTMLFormElement | null;
+	const driverNameInput = document.getElementById("driverName") as HTMLInputElement | null;
+	const driverNameWrap = document.getElementById("driverNameSelectWrap") as HTMLElement | null;
+	const driverNameSearch = document.getElementById("driverNameSearch") as HTMLInputElement | null;
+	const driverNameMenu = document.getElementById("driverNameMenu") as HTMLUListElement | null;
+	const involvedWrap = document.getElementById("involvedSelectWrap") as HTMLElement | null;
+	const involvedSearch = document.getElementById("involvedSearch") as HTMLInputElement | null;
+	const involvedMenu = document.getElementById("involvedMenu") as HTMLUListElement | null;
+	const involvedHidden = document.getElementById("involvedDrivers") as HTMLInputElement | null;
+	const involvedChips = document.getElementById("involvedChips") as HTMLElement | null;
+	const hiddenRound = document.getElementById("hiddenRound") as HTMLInputElement | null;
+	const roundDisplayText = document.getElementById("roundDisplayText") as HTMLElement | null;
+	const descInput = document.getElementById("description") as HTMLTextAreaElement | null;
+	const descCount = document.getElementById("descCount") as HTMLElement | null;
+	const clipInput = document.getElementById("clipInput") as HTMLInputElement | null;
+	const dropzone = document.getElementById("clipDropzone") as HTMLElement | null;
+	const dropzoneIdle = document.getElementById("dropzoneIdle") as HTMLElement | null;
+	const dropzoneSelected = document.getElementById("dropzoneSelected") as HTMLElement | null;
+	const selectedFileName = document.getElementById("selectedFileName") as HTMLElement | null;
+	const selectedFileSize = document.getElementById("selectedFileSize") as HTMLElement | null;
+	const clearFileBtn = document.getElementById("clearFileBtn") as HTMLButtonElement | null;
+	const formError = document.getElementById("formError") as HTMLElement | null;
+	const submitBtn = document.getElementById("submitBtn") as HTMLButtonElement | null;
+	const submitBtnText = document.getElementById("submitBtnText") as HTMLElement | null;
+	const successPanel = document.getElementById("reportSuccess") as HTMLElement | null;
+	const successReportId = document.getElementById("successReportId") as HTMLElement | null;
+	const successSummary = document.getElementById("successSummary") as HTMLElement | null;
+	const submitAnotherBtn = document.getElementById("submitAnotherBtn") as HTMLButtonElement | null;
+
+	const deadlineCard = document.getElementById("deadlineCard") as HTMLElement | null;
+	const deadlineDot = document.getElementById("deadlineDot") as HTMLElement | null;
+	const deadlineBadge = document.getElementById("deadlineBadge") as HTMLElement | null;
+	const deadlineCountdown = document.getElementById("deadlineCountdown") as HTMLElement | null;
+	const deadlineTimes = document.getElementById("deadlineTimes") as HTMLElement | null;
+	const dtEventName = document.getElementById("dtEventName") as HTMLElement | null;
+	const dtSessionEnd = document.getElementById("dtSessionEnd") as HTMLElement | null;
+	const dtDeadline = document.getElementById("dtDeadline") as HTMLElement | null;
+	const hiddenDeadlineIso = document.getElementById("hiddenDeadlineIso") as HTMLInputElement | null;
+	const hiddenEventLabel = document.getElementById("hiddenEventLabel") as HTMLInputElement | null;
+
+	// ── Registered Championship Drivers Searchable Downward Comboboxes ──
+	let registeredRoster: string[] = [];
+	try {
+		registeredRoster = JSON.parse(form?.dataset.registeredDrivers || "[]");
+	} catch {}
+
+	let selectedDriverName = "";
+	let selectedInvolved: string[] = [];
+	let driverActiveIdx = -1;
+	let involvedActiveIdx = -1;
+
+	function syncPlaceholders() {
+		const attr = isIt() ? "placeholderIt" : "placeholderEn";
+		form?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[data-placeholder-en]").forEach((el) => {
+			const text = el.dataset[attr];
+			if (text) el.placeholder = text;
+		});
+	}
+	syncPlaceholders();
+
+	function openMenu(wrap: HTMLElement | null, input: HTMLInputElement | null, menu: HTMLUListElement | null) {
+		if (!wrap || !input || !menu) return;
+		wrap.classList.add("is-open");
+		input.setAttribute("aria-expanded", "true");
+		menu.hidden = false;
+	}
+	function closeMenu(wrap: HTMLElement | null, input: HTMLInputElement | null, menu: HTMLUListElement | null) {
+		wrap?.classList.remove("is-open");
+		input?.setAttribute("aria-expanded", "false");
+		if (menu) menu.hidden = true;
+	}
+
+	function selectOwnDriver(name: string) {
+		selectedDriverName = name;
+		if (driverNameInput) driverNameInput.value = name;
+		if (driverNameSearch) driverNameSearch.value = name;
+		if (selectedInvolved.includes(name)) {
+			selectedInvolved = selectedInvolved.filter((n) => n !== name);
+			renderInvolvedChips();
+		}
+		driverActiveIdx = -1;
+		closeMenu(driverNameWrap, driverNameSearch, driverNameMenu);
+		renderDriverMenu("");
+		renderInvolvedMenu(involvedSearch?.value ?? "");
+	}
+
+	function addInvolvedDriver(name: string) {
+		if (!selectedInvolved.includes(name) && name !== selectedDriverName) {
+			selectedInvolved.push(name);
+			renderInvolvedChips();
+		}
+		if (involvedSearch) involvedSearch.value = "";
+		involvedActiveIdx = -1;
+		closeMenu(involvedWrap, involvedSearch, involvedMenu);
+		renderInvolvedMenu("");
+	}
+
+	function renderDriverMenu(query: string) {
+		if (!driverNameMenu) return;
+		const q = query.trim().toLowerCase();
+		const sorted = Array.from(new Set(registeredRoster)).sort((a, b) => a.localeCompare(b));
+		const matches = q ? sorted.filter((n) => n.toLowerCase().includes(q)) : sorted;
+
+		driverNameMenu.innerHTML = "";
+		if (matches.length === 0) {
+			const li = document.createElement("li");
+			li.className = "is-empty";
+			li.textContent = isIt() ? "Nessun pilota trovato" : "No matching driver";
+			driverNameMenu.appendChild(li);
+			driverActiveIdx = -1;
+			return;
+		}
+		if (driverActiveIdx >= matches.length) driverActiveIdx = 0;
+
+		matches.forEach((name, idx) => {
+			const li = document.createElement("li");
+			li.setAttribute("role", "option");
+			li.dataset.value = name;
+			li.textContent = name;
+			if (name === selectedDriverName) li.classList.add("is-selected");
+			if (idx === driverActiveIdx) li.classList.add("is-active");
+			li.addEventListener("mousedown", (e) => {
+				e.preventDefault();
+				selectOwnDriver(name);
+			});
+			driverNameMenu.appendChild(li);
+		});
+	}
+
+	function renderInvolvedMenu(query: string) {
+		if (!involvedMenu) return;
+		const q = query.trim().toLowerCase();
+		const sorted = Array.from(new Set(registeredRoster)).sort((a, b) => a.localeCompare(b));
+		const available = sorted.filter(
+			(name) => !selectedInvolved.includes(name) && (!selectedDriverName || name !== selectedDriverName)
+		);
+		const matches = q ? available.filter((n) => n.toLowerCase().includes(q)) : available;
+
+		involvedMenu.innerHTML = "";
+		if (matches.length === 0) {
+			const li = document.createElement("li");
+			li.className = "is-empty";
+			li.textContent = isIt() ? "Nessun pilota trovato" : "No matching driver";
+			involvedMenu.appendChild(li);
+			involvedActiveIdx = -1;
+			return;
+		}
+		if (involvedActiveIdx >= matches.length) involvedActiveIdx = 0;
+
+		matches.forEach((name, idx) => {
+			const li = document.createElement("li");
+			li.setAttribute("role", "option");
+			li.dataset.value = name;
+			li.textContent = name;
+			if (idx === involvedActiveIdx) li.classList.add("is-active");
+			li.addEventListener("mousedown", (e) => {
+				e.preventDefault();
+				addInvolvedDriver(name);
+			});
+			involvedMenu.appendChild(li);
+		});
+	}
+
+	function populateDriverSelects(roster: string[]) {
+		registeredRoster = Array.from(new Set(roster)).sort((a, b) => a.localeCompare(b));
+		if (driverNameInput) driverNameInput.value = selectedDriverName;
+		if (driverNameSearch && document.activeElement !== driverNameSearch) {
+			driverNameSearch.value = selectedDriverName;
+		}
+		renderDriverMenu(
+			driverNameSearch && document.activeElement === driverNameSearch && driverNameSearch.value !== selectedDriverName
+				? driverNameSearch.value
+				: ""
+		);
+		renderInvolvedMenu(involvedSearch?.value ?? "");
+	}
+
+	// Own Driver combobox events
+	driverNameSearch?.addEventListener("focus", () => {
+		closeMenu(involvedWrap, involvedSearch, involvedMenu);
+		driverActiveIdx = -1;
+		// Show full list on focus when current value already matches selected driver
+		const q = driverNameSearch.value === selectedDriverName ? "" : driverNameSearch.value;
+		renderDriverMenu(q);
+		openMenu(driverNameWrap, driverNameSearch, driverNameMenu);
+	});
+	driverNameSearch?.addEventListener("click", () => {
+		if (driverNameMenu?.hidden) {
+			const q = driverNameSearch.value === selectedDriverName ? "" : driverNameSearch.value;
+			renderDriverMenu(q);
+			openMenu(driverNameWrap, driverNameSearch, driverNameMenu);
+		}
+	});
+	driverNameSearch?.addEventListener("input", () => {
+		const val = driverNameSearch.value;
+		const exact = registeredRoster.find((n) => n.toLowerCase() === val.trim().toLowerCase());
+		if (exact) {
+			selectedDriverName = exact;
+			if (driverNameInput) driverNameInput.value = exact;
+		} else {
+			selectedDriverName = "";
+			if (driverNameInput) driverNameInput.value = "";
+		}
+		driverActiveIdx = val.trim() ? 0 : -1;
+		renderDriverMenu(val);
+		openMenu(driverNameWrap, driverNameSearch, driverNameMenu);
+	});
+	driverNameSearch?.addEventListener("keydown", (e) => {
+		const items = Array.from(driverNameMenu?.querySelectorAll<HTMLLIElement>("li[role='option']") ?? []);
+		if (e.key === "ArrowDown") {
+			e.preventDefault();
+			if (driverNameMenu?.hidden) openMenu(driverNameWrap, driverNameSearch, driverNameMenu);
+			if (items.length) {
+				driverActiveIdx = (driverActiveIdx + 1) % items.length;
+				items.forEach((el, i) => el.classList.toggle("is-active", i === driverActiveIdx));
+				items[driverActiveIdx]?.scrollIntoView({ block: "nearest" });
+			}
+		} else if (e.key === "ArrowUp") {
+			e.preventDefault();
+			if (items.length) {
+				driverActiveIdx = driverActiveIdx <= 0 ? items.length - 1 : driverActiveIdx - 1;
+				items.forEach((el, i) => el.classList.toggle("is-active", i === driverActiveIdx));
+				items[driverActiveIdx]?.scrollIntoView({ block: "nearest" });
+			}
+		} else if (e.key === "Enter" && !driverNameMenu?.hidden) {
+			e.preventDefault();
+			const pick = items[driverActiveIdx >= 0 ? driverActiveIdx : 0]?.dataset.value;
+			if (pick) selectOwnDriver(pick);
+		} else if (e.key === "Escape") {
+			closeMenu(driverNameWrap, driverNameSearch, driverNameMenu);
+		}
+	});
+	driverNameSearch?.addEventListener("blur", () => {
+		setTimeout(() => {
+			if (!driverNameWrap?.contains(document.activeElement)) {
+				closeMenu(driverNameWrap, driverNameSearch, driverNameMenu);
+				if (driverNameSearch) driverNameSearch.value = selectedDriverName;
+			}
+		}, 120);
+	});
+
+	// Driver(s) Involved combobox events
+	involvedSearch?.addEventListener("focus", () => {
+		closeMenu(driverNameWrap, driverNameSearch, driverNameMenu);
+		involvedActiveIdx = -1;
+		renderInvolvedMenu(involvedSearch.value);
+		openMenu(involvedWrap, involvedSearch, involvedMenu);
+	});
+	involvedSearch?.addEventListener("click", () => {
+		if (involvedMenu?.hidden) {
+			renderInvolvedMenu(involvedSearch.value);
+			openMenu(involvedWrap, involvedSearch, involvedMenu);
+		}
+	});
+	involvedSearch?.addEventListener("input", () => {
+		involvedActiveIdx = involvedSearch.value.trim() ? 0 : -1;
+		renderInvolvedMenu(involvedSearch.value);
+		openMenu(involvedWrap, involvedSearch, involvedMenu);
+	});
+	involvedSearch?.addEventListener("keydown", (e) => {
+		const items = Array.from(involvedMenu?.querySelectorAll<HTMLLIElement>("li[role='option']") ?? []);
+		if (e.key === "ArrowDown") {
+			e.preventDefault();
+			if (involvedMenu?.hidden) openMenu(involvedWrap, involvedSearch, involvedMenu);
+			if (items.length) {
+				involvedActiveIdx = (involvedActiveIdx + 1) % items.length;
+				items.forEach((el, i) => el.classList.toggle("is-active", i === involvedActiveIdx));
+				items[involvedActiveIdx]?.scrollIntoView({ block: "nearest" });
+			}
+		} else if (e.key === "ArrowUp") {
+			e.preventDefault();
+			if (items.length) {
+				involvedActiveIdx = involvedActiveIdx <= 0 ? items.length - 1 : involvedActiveIdx - 1;
+				items.forEach((el, i) => el.classList.toggle("is-active", i === involvedActiveIdx));
+				items[involvedActiveIdx]?.scrollIntoView({ block: "nearest" });
+			}
+		} else if (e.key === "Enter" && !involvedMenu?.hidden) {
+			e.preventDefault();
+			const pick = items[involvedActiveIdx >= 0 ? involvedActiveIdx : 0]?.dataset.value;
+			if (pick) addInvolvedDriver(pick);
+		} else if (e.key === "Escape") {
+			closeMenu(involvedWrap, involvedSearch, involvedMenu);
+		}
+	});
+	involvedSearch?.addEventListener("blur", () => {
+		setTimeout(() => {
+			if (!involvedWrap?.contains(document.activeElement)) {
+				closeMenu(involvedWrap, involvedSearch, involvedMenu);
+				if (involvedSearch) involvedSearch.value = "";
+			}
+		}, 120);
+	});
+
+	document.addEventListener("click", (e) => {
+		const t = e.target as Node;
+		if (!driverNameWrap?.contains(t)) closeMenu(driverNameWrap, driverNameSearch, driverNameMenu);
+		if (!involvedWrap?.contains(t)) closeMenu(involvedWrap, involvedSearch, involvedMenu);
+	});
+
+	function renderInvolvedChips() {
+		if (involvedHidden) involvedHidden.value = selectedInvolved.join(", ");
+		if (!involvedChips) return;
+		involvedChips.innerHTML = "";
+		for (const name of selectedInvolved) {
+			const chip = document.createElement("span");
+			chip.className = "driver-chip";
+			const label = document.createElement("span");
+			label.textContent = name;
+			const rm = document.createElement("button");
+			rm.type = "button";
+			rm.textContent = "×";
+			rm.setAttribute("aria-label", `Remove ${name}`);
+			rm.addEventListener("click", () => {
+				selectedInvolved = selectedInvolved.filter((n) => n !== name);
+				renderInvolvedChips();
+				populateDriverSelects(registeredRoster);
+			});
+			chip.append(label, rm);
+			involvedChips.appendChild(chip);
+		}
+	}
+
+	populateDriverSelects(registeredRoster);
+
+	// Live-refresh registered entrants from ACSM so newly signed-up drivers appear immediately
+	async function refreshLiveRoster() {
+		const champId = form?.dataset.champId;
+		if (!champId) return;
+		try {
+			const res = await fetch(`https://ac.rebornracing.com/championship/${champId}/export`);
+			if (!res.ok) return;
+			const data = await res.json();
+			const ignored = new Set(["race director", "safety car"]);
+			const names = new Set<string>(registeredRoster);
+			for (const cls of Array.isArray(data?.Classes) ? data.Classes : []) {
+				const entrants = cls?.Entrants && typeof cls.Entrants === "object"
+					? Object.values(cls.Entrants)
+					: [];
+				for (const ent of entrants as { Name?: string }[]) {
+					const n = String(ent?.Name ?? "").trim();
+					if (n && !ignored.has(n.toLowerCase())) names.add(n);
+				}
+			}
+			if (names.size > 0) {
+				registeredRoster = Array.from(names).sort((a, b) => a.localeCompare(b));
+				populateDriverSelects(registeredRoster);
+			}
+		} catch {}
+	}
+	refreshLiveRoster();
+
+	// Description counter
+	descInput?.addEventListener("input", () => {
+		if (descCount) descCount.textContent = `${descInput.value.length} / 2000`;
+	});
+
+	// Format helpers
+	const formatBytes = (bytes: number) =>
+		bytes < 1024 * 1024
+			? `${(bytes / 1024).toFixed(1)} KB`
+			: `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+
+	function formatDateTime(date: Date, timeZone?: string): string {
+		const locale = isIt() ? "it-IT" : "en-GB";
+		return new Intl.DateTimeFormat(locale, {
+			timeZone,
+			day: "2-digit",
+			month: "short",
+			year: "numeric",
+			hour: "2-digit",
+			minute: "2-digit",
+			hour12: false,
+		}).format(date);
+	}
+
+	function formatShortDate(date: Date): string {
+		const locale = isIt() ? "it-IT" : "en-GB";
+		return new Intl.DateTimeFormat(locale, {
+			timeZone: "Europe/Rome",
+			day: "2-digit",
+			month: "short",
+		}).format(date);
+	}
+
+	// Clean human track names from AC internal folder names
+	const TRACK_NAMES: Record<string, string> = {
+		bahrain: "Bahrain",
+		fn_bahrain: "Bahrain",
+		sepang: "Sepang",
+		fuji: "Fuji Speedway",
+		motegi: "Motegi",
+		spa: "Spa-Francorchamps",
+		hockenheim: "Hockenheim",
+		mugello: "Mugello",
+		red_bull_ring: "Red Bull Ring",
+		cota: "COTA",
+		austin: "COTA",
+		interlagos: "Interlagos",
+		laguna_seca: "Laguna Seca",
+		road_atlanta: "Road Atlanta",
+		monza: "Monza",
+		imola: "Imola",
+		silverstone: "Silverstone",
+		suzuka: "Suzuka",
+		barcelona: "Barcelona",
+		zandvoort: "Zandvoort",
+		portimao: "Portimão",
+		algarve: "Portimão",
+		brands_hatch: "Brands Hatch",
+		donington: "Donington Park",
+		watkins_glen: "Watkins Glen",
+		nurburgring: "Nürburgring",
+	};
+
+	function prettifyTrackName(raw: string): string {
+		const lower = raw.toLowerCase();
+		for (const [needle, pretty] of Object.entries(TRACK_NAMES)) {
+			if (lower.includes(needle)) return pretty;
+		}
+		return raw
+			.replace(/^(ks|vhe|fn|rt|acu|aa|fm|pyyer|fenryr)_/i, "")
+			.replace(/\d{4}$/g, "")
+			.replace(/[_-]+/g, " ")
+			.replace(/\s+/g, " ")
+			.trim()
+			.replace(/\b\w/g, (c) => c.toUpperCase());
+	}
+
+	// ── Smart Live ACSM Rounds + Per-Round 48h Deadline + Driver Autocomplete ──
+	interface AcsmRoundEvent {
+		key: string;
+		champLabel: string;
+		roundTag: string;
+		trackName: string;
+		completedAt: Date;
+		deadlineAt: Date;
+		logUrl: string;
+		drivers: string[];
+	}
+
+	let latestRound: AcsmRoundEvent | null = null;
+	let acsmFetchState: "loading" | "preseason" | "ready" | "error" = "loading";
+
+	function renderDeadlineCard() {
+		if (!deadlineCard || !deadlineDot || !deadlineBadge || !deadlineCountdown) return;
+		const champLabel = form?.dataset.champLabel || "Season 6";
+		const champLabelIt = champLabel.replace("Season", "Stagione");
+
+		if (acsmFetchState === "preseason") {
+			deadlineCard.classList.remove("is-open", "is-closed");
+			deadlineCard.classList.add("is-preseason");
+			deadlineDot.className = "deadline-dot is-preseason";
+			deadlineBadge.textContent = isIt()
+				? `${champLabelIt} · Pre-Stagione — Nessun Round Disputato`
+				: `${champLabel} · Pre-Season — No Rounds Raced Yet`;
+			deadlineCountdown.textContent = isIt()
+				? "Si apre dopo Round 1"
+				: "Opens After Round 1";
+			if (deadlineTimes) deadlineTimes.hidden = true;
+			if (roundDisplayText) {
+				roundDisplayText.textContent = isIt()
+					? `${champLabelIt} · Pre-Stagione (Nessun Round)`
+					: `${champLabel} · Pre-Season (No Rounds Yet)`;
+			}
+			if (hiddenRound) hiddenRound.value = `${champLabel} · Pre-Season`;
+			if (hiddenDeadlineIso) hiddenDeadlineIso.value = "";
+			if (hiddenEventLabel) hiddenEventLabel.value = `${champLabel} · Pre-Season`;
+			return;
+		}
+
+		if (!latestRound) {
+			deadlineCard.classList.remove("is-open", "is-closed", "is-preseason");
+			deadlineDot.className = "deadline-dot is-closed";
+			deadlineBadge.textContent = isIt()
+				? "Regola 48 Ore · Verifica su ac.rebornracing.com"
+				: "48-Hour Rule · Check ac.rebornracing.com";
+			deadlineCountdown.textContent = "";
+			if (deadlineTimes) deadlineTimes.hidden = true;
+			if (roundDisplayText) {
+				roundDisplayText.textContent = isIt() ? `${champLabelIt} · Ultimo Round` : `${champLabel} · Latest Round`;
+			}
+			if (hiddenRound) hiddenRound.value = `${champLabel} · Latest Round`;
+			return;
+		}
+
+		const now = Date.now();
+		const diffMs = latestRound.deadlineAt.getTime() - now;
+		const open = diffMs > 0;
+
+		deadlineCard.classList.remove("is-preseason");
+		deadlineCard.classList.toggle("is-open", open);
+		deadlineCard.classList.toggle("is-closed", !open);
+		deadlineDot.className = `deadline-dot ${open ? "is-open" : "is-closed"}`;
+
+		if (open) {
+			const totalSec = Math.floor(diffMs / 1000);
+			const hrs = Math.floor(totalSec / 3600);
+			const mins = Math.floor((totalSec % 3600) / 60);
+			const secs = totalSec % 60;
+			deadlineBadge.textContent = isIt()
+				? "Finestra Segnalazioni Aperta"
+				: "Report Window Open";
+			deadlineCountdown.textContent = isIt()
+				? `${hrs}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s rimanenti`
+				: `${hrs}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s remaining`;
+		} else {
+			deadlineBadge.textContent = isIt()
+				? "Finestra Segnalazioni Chiusa"
+				: "Report Window Closed";
+			deadlineCountdown.textContent = isIt()
+				? "Scadenza 48h superata"
+				: "48h Deadline Passed";
+		}
+
+		const displayLabel = latestRound.trackName
+			? `${latestRound.champLabel} · ${latestRound.roundTag} — ${latestRound.trackName}`
+			: `${latestRound.champLabel} · ${latestRound.roundTag}`;
+		const withDate = `${displayLabel} (${formatShortDate(latestRound.completedAt)})`;
+
+		if (roundDisplayText) roundDisplayText.textContent = withDate;
+		if (hiddenRound) hiddenRound.value = displayLabel;
+
+		if (deadlineTimes) deadlineTimes.hidden = false;
+		if (dtEventName) dtEventName.textContent = displayLabel;
+		if (dtSessionEnd) {
+			dtSessionEnd.textContent = `${formatDateTime(latestRound.completedAt, "Europe/Rome")} CET`;
+		}
+		if (dtDeadline) {
+			dtDeadline.textContent = `${formatDateTime(latestRound.deadlineAt, "Europe/Rome")} CET`;
+		}
+		if (hiddenDeadlineIso) hiddenDeadlineIso.value = latestRound.deadlineAt.toISOString();
+		if (hiddenEventLabel) hiddenEventLabel.value = displayLabel;
+	}
+
+	async function hydrateRoundMeta(ev: AcsmRoundEvent) {
+		if (!ev.logUrl) return;
+		try {
+			const res = await fetch(ev.logUrl);
+			if (!res.ok) return;
+			const data = await res.json();
+			if (typeof data?.TrackName === "string" && data.TrackName) {
+				ev.trackName = prettifyTrackName(data.TrackName);
+			}
+		} catch {
+			// Ignore log failure
+		}
+	}
+
+	async function loadLiveAcsmRound() {
+		const champId = form?.dataset.champId;
+		const champLabel = form?.dataset.champLabel || "Season 6";
+		if (!champId) return;
+
+		try {
+			const res = await fetch(`https://ac.rebornracing.com/championship/${champId}/export-results`);
+			if (!res.ok) {
+				acsmFetchState = "error";
+				renderDeadlineCard();
+				return;
+			}
+			const data = await res.json();
+			const results = Array.isArray(data?.results) ? data.results : [];
+
+			if (results.length === 0) {
+				acsmFetchState = "preseason";
+				renderDeadlineCard();
+				return;
+			}
+
+			let best: AcsmRoundEvent | null = null;
+			for (let i = 0; i < results.length; i++) {
+				const item = results[i];
+				const nameStr = String(item?.name ?? "");
+				const m = nameStr.match(
+					/(?:Event:\s*([^,]+),\s*)?completed on (\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}:\d{2})/i
+				);
+				if (!m) continue;
+				const roundTag = (m[1] || `R${i + 1}`).trim();
+				const dt = new Date(`${m[2]}T${m[3]}Z`);
+				if (Number.isNaN(dt.getTime())) continue;
+				const logs: string[] = Array.isArray(item?.log) ? item.log : [];
+				const raceLog = logs.find((u) => /_RACE\.json$/i.test(u)) ?? logs[0] ?? "";
+				if (!best || dt.getTime() > best.completedAt.getTime()) {
+					best = {
+						key: `${champId}-${i}`,
+						champLabel,
+						roundTag,
+						trackName: "",
+						completedAt: dt,
+						deadlineAt: new Date(dt.getTime() + 48 * 3600 * 1000),
+						logUrl: raceLog,
+						drivers: [],
+					};
+				}
+			}
+
+			if (best) {
+				latestRound = best;
+				acsmFetchState = "ready";
+				renderDeadlineCard();
+				window.setInterval(renderDeadlineCard, 1000);
+				await hydrateRoundMeta(best);
+				renderDeadlineCard();
+			} else {
+				acsmFetchState = "preseason";
+				renderDeadlineCard();
+			}
+		} catch {
+			acsmFetchState = "error";
+			renderDeadlineCard();
+		}
+	}
+
+	loadLiveAcsmRound();
+	window.addEventListener("rr:langchange", () => {
+		syncPlaceholders();
+		renderDeadlineCard();
+		populateDriverSelects(registeredRoster);
+	});
+
+	// ── File Selection & Drag-and-Drop ──
+	let selectedFile: File | null = null;
+
+	function showError(msg: string) {
+		if (!formError) return;
+		formError.textContent = msg;
+		formError.hidden = false;
+	}
+	function clearError() {
+		if (formError) formError.hidden = true;
+	}
+
+	function setFile(file: File | null) {
+		clearError();
+		if (!file) {
+			selectedFile = null;
+			if (clipInput) clipInput.value = "";
+			dropzone?.classList.remove("has-file");
+			if (dropzoneIdle) dropzoneIdle.hidden = false;
+			if (dropzoneSelected) dropzoneSelected.hidden = true;
+			return;
+		}
+		const lower = file.name.toLowerCase();
+		if (!lower.endsWith(".acreplay") && !lower.endsWith(".zip")) {
+			showError(
+				isIt()
+					? "Formato non valido: seleziona un file .acreplay (o .zip)."
+					: "Invalid file format: please select an .acreplay (or .zip) file."
+			);
+			return;
+		}
+		selectedFile = file;
+		dropzone?.classList.add("has-file");
+		if (dropzoneIdle) dropzoneIdle.hidden = true;
+		if (dropzoneSelected) dropzoneSelected.hidden = false;
+		if (selectedFileName) selectedFileName.textContent = file.name;
+		if (selectedFileSize) {
+			const autoZipNote = lower.endsWith(".acreplay")
+				? isIt()
+					? " · verrà compresso in .zip prima dell'invio"
+					: " · will auto-zip before upload"
+				: "";
+			selectedFileSize.textContent = `${formatBytes(file.size)}${autoZipNote}`;
+		}
+	}
+
+	clipInput?.addEventListener("change", () => {
+		setFile(clipInput.files?.[0] ?? null);
+	});
+	clearFileBtn?.addEventListener("click", (e) => {
+		e.stopPropagation();
+		setFile(null);
+	});
+
+	if (dropzone) {
+		["dragenter", "dragover"].forEach((evt) => {
+			dropzone.addEventListener(evt, (e) => {
+				e.preventDefault();
+				dropzone.classList.add("is-dragover");
+			});
+		});
+		["dragleave", "drop"].forEach((evt) => {
+			dropzone.addEventListener(evt, (e) => {
+				e.preventDefault();
+				dropzone.classList.remove("is-dragover");
+			});
+		});
+		dropzone.addEventListener("drop", (e) => {
+			const dt = (e as DragEvent).dataTransfer;
+			if (dt?.files?.[0]) {
+				setFile(dt.files[0]);
+			}
+		});
+	}
+
+	// ── Form Submission with Client-Side Auto-ZIP ──
+	const defaultBtnHtml = submitBtnText?.innerHTML ?? "";
+
+	form?.addEventListener("submit", async (e) => {
+		e.preventDefault();
+		clearError();
+
+		const driverName = driverNameInput?.value.trim() ?? "";
+		const round = hiddenRound?.value.trim() || "Latest ACSM Event";
+		const session =
+			form.querySelector<HTMLInputElement>('input[name="session"]:checked')?.value ?? "";
+		const lap = (form.elements.namedItem("lap") as HTMLInputElement)?.value.trim();
+		const turn = (form.elements.namedItem("turn") as HTMLInputElement)?.value.trim() ?? "";
+		const involved = involvedHidden?.value.trim() ?? "";
+		const description = descInput?.value.trim() ?? "";
+		const honeypot = (form.elements.namedItem("website") as HTMLInputElement)?.value ?? "";
+
+		if (!driverName || !round || !session || !lap || !turn || !involved || !description) {
+			showError(
+				isIt()
+					? "Tutti i campi sono obbligatori: seleziona il tuo nome, i piloti coinvolti e compila giro, curva e descrizione."
+					: "All fields are required: please select your name, driver(s) involved, and fill in lap, turn, and description."
+			);
+			return;
+		}
+		if (!selectedFile) {
+			showError(
+				isIt()
+					? "Allega il file .acreplay dell'incidente."
+					: "Please attach your .acreplay clip of the incident."
+			);
+			return;
+		}
+
+		if (submitBtn) submitBtn.disabled = true;
+
+		try {
+			const originalSize = selectedFile.size;
+			let uploadBlob: Blob = selectedFile;
+			let uploadName = selectedFile.name;
+
+			// Auto-zip .acreplay in the browser to dramatically cut upload size
+			if (selectedFile.name.toLowerCase().endsWith(".acreplay")) {
+				if (submitBtnText) {
+					submitBtnText.textContent = isIt()
+						? "Compressione .acreplay in corso..."
+						: "Compressing .acreplay...";
+				}
+				const zipped = await zipSingleFile(selectedFile);
+				uploadBlob = zipped.blob;
+				uploadName = zipped.filename;
+			}
+
+			if (submitBtnText) {
+				submitBtnText.textContent = isIt()
+					? `Invio in corso (${formatBytes(uploadBlob.size)})...`
+					: `Uploading (${formatBytes(uploadBlob.size)})...`;
+			}
+
+			const fd = new FormData();
+			fd.append("website", honeypot);
+			fd.append("driverName", driverName);
+			fd.append("round", round);
+			fd.append("session", session);
+			fd.append("lap", lap);
+			fd.append("turn", turn);
+			fd.append("involvedDrivers", involved);
+			fd.append("description", description);
+			fd.append("deadlineIso", hiddenDeadlineIso?.value ?? "");
+			fd.append("eventLabel", hiddenEventLabel?.value ?? "");
+			fd.append("originalSize", String(originalSize));
+			fd.append("clip", uploadBlob, uploadName);
+
+			const endpoint = form.dataset.endpoint || "https://api.rebornracing.com/report";
+			const res = await fetch(endpoint, { method: "POST", body: fd });
+			const json = await res.json().catch(() => ({}));
+
+			if (!res.ok || !json.ok) {
+				throw new Error(
+					json.error ||
+						(isIt()
+							? `Invio non riuscito (HTTP ${res.status}). Riprova o contatta un Amministratore.`
+							: `Submission failed (HTTP ${res.status}). Please retry or contact an Admin.`)
+				);
+			}
+
+			const compressionText =
+				uploadBlob.size < originalSize
+					? `${formatBytes(originalSize)} → ${formatBytes(uploadBlob.size)}`
+					: formatBytes(uploadBlob.size);
+
+			if (successReportId) successReportId.textContent = `#${json.reportId}`;
+			if (successSummary) {
+				successSummary.textContent = isIt()
+					? `Segnalazione ricevuta per ${round} (${session}, Giro ${lap}). Clip caricata: ${uploadName} (${compressionText}). I Commissari FIA la esamineranno a breve.`
+					: `Report received for ${round} (${session}, Lap ${lap}). Clip uploaded: ${uploadName} (${compressionText}). FIA Officials will review it shortly.`;
+			}
+
+			form.hidden = true;
+			if (successPanel) successPanel.hidden = false;
+			successPanel?.scrollIntoView({ behavior: "smooth", block: "center" });
+		} catch (err) {
+			const msg =
+				err instanceof Error
+					? err.message
+					: isIt()
+						? "Errore di rete durante l'invio."
+						: "Network error while submitting.";
+			showError(msg);
+		} finally {
+			if (submitBtn) submitBtn.disabled = false;
+			if (submitBtnText) submitBtnText.innerHTML = defaultBtnHtml;
+		}
+	});
+
+	submitAnotherBtn?.addEventListener("click", () => {
+		form?.reset();
+		selectedDriverName = "";
+		selectedInvolved = [];
+		renderInvolvedChips();
+		populateDriverSelects(registeredRoster);
+		setFile(null);
+		if (descCount) descCount.textContent = "0 / 2000";
+		if (successPanel) successPanel.hidden = true;
+		if (form) form.hidden = false;
+	});
+</script>

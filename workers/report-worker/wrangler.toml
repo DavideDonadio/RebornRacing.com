@@ -1,0 +1,20 @@
+name = "rebornracing-report-worker"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+routes = [
+  { pattern = "api.rebornracing.com", custom_domain = true }
+]
+
+[vars]
+ALLOWED_ORIGIN = "https://rebornracing.com"
+
+# Set your private Discord Stewards webhook via:
+#   npx wrangler secret put DISCORD_WEBHOOK_URL
+#
+# Optional: uncomment below if you create an R2 bucket for >20 MB replays:
+# [[r2_buckets]]
+# binding = "REPLAYS_BUCKET"
+# bucket_name = "rebornracing-replays"
+#
+# And add R2_PUBLIC_URL = "https://replays.rebornracing.com" under [vars]
