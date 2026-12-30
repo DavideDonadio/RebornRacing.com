@@ -435,7 +435,7 @@ const reportEndpoint =
 								type="file"
 								id="clipInput"
 								name="clip"
-								accept=".acreplay,.zip"
+								accept=".acreplay"
 								required
 								class="dropzone-input"
 							/>
@@ -450,8 +450,8 @@ const reportEndpoint =
 									<span data-l="it">Trascina qui il file <code>.acreplay</code>, oppure <strong>clicca per selezionare</strong></span>
 								</p>
 								<p class="dropzone-hint">
-									<span data-l="en">Accepts .acreplay or .zip · Auto-compressed before upload</span>
-									<span data-l="it">Accetta .acreplay o .zip · Compressione automatica prima dell'invio</span>
+									<span data-l="en">Accepts .acreplay only · Max 75 MB · Auto-compressed before upload</span>
+									<span data-l="it">Accetta solo .acreplay · Max 75 MB · Compressione automatica prima dell'invio</span>
 								</p>
 							</div>
 							<div class="dropzone-selected" id="dropzoneSelected" hidden>
@@ -2008,6 +2008,7 @@ const reportEndpoint =
 	});
 
 	// ── File Selection & Drag-and-Drop ──
+	const MAX_REPLAY_BYTES = 75 * 1024 * 1024;
 	let selectedFile: File | null = null;
 
 	function showError(msg: string) {
@@ -2030,11 +2031,21 @@ const reportEndpoint =
 			return;
 		}
 		const lower = file.name.toLowerCase();
-		if (!lower.endsWith(".acreplay") && !lower.endsWith(".zip")) {
+		if (!lower.endsWith(".acreplay")) {
+			if (clipInput) clipInput.value = "";
 			showError(
 				isIt()
-					? "Formato non valido: seleziona un file .acreplay (o .zip)."
-					: "Invalid file format: please select an .acreplay (or .zip) file."
+					? "Formato non valido: sono accettati solo file .acreplay."
+					: "Invalid file format: only .acreplay files are accepted."
+			);
+			return;
+		}
+		if (file.size > MAX_REPLAY_BYTES) {
+			if (clipInput) clipInput.value = "";
+			showError(
+				isIt()
+					? `Il file è troppo grande (${formatBytes(file.size)}). Il limite massimo è 75 MB — taglia il replay sotto 1 minuto.`
+					: `File is too large (${formatBytes(file.size)}). Maximum allowed is 75 MB — please trim the replay to under 1 minute.`
 			);
 			return;
 		}
@@ -2044,11 +2055,9 @@ const reportEndpoint =
 		if (dropzoneSelected) dropzoneSelected.hidden = false;
 		if (selectedFileName) selectedFileName.textContent = file.name;
 		if (selectedFileSize) {
-			const autoZipNote = lower.endsWith(".acreplay")
-				? isIt()
-					? " · verrà compresso in .zip prima dell'invio"
-					: " · will auto-zip before upload"
-				: "";
+			const autoZipNote = isIt()
+				? " · verrà compresso in .zip prima dell'invio"
+				: " · will auto-zip before upload";
 			selectedFileSize.textContent = `${formatBytes(file.size)}${autoZipNote}`;
 		}
 	}

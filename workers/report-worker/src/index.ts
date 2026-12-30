@@ -7,8 +7,9 @@ export interface Env {
 }
 
 const DISCORD_MAX_BYTES = Math.floor(19.5 * 1024 * 1024); // Stay safely under Discord's 20 MiB limit
-const R2_MAX_BYTES = 100 * 1024 * 1024;
-const ALLOWED_EXTS = [".acreplay", ".zip"];
+const MAX_ORIGINAL_BYTES = 75 * 1024 * 1024; // Reject full-race replays (>75 MB raw .acreplay)
+const R2_MAX_BYTES = 75 * 1024 * 1024;
+const ALLOWED_EXTS = [".acreplay", ".acreplay.zip"];
 const VALID_SESSIONS = new Set(["Qualifying", "Feature Race", "Sprint Race"]);
 
 function isOriginAllowed(origin: string | null, env: Env): boolean {
@@ -157,14 +158,26 @@ export default {
 		}
 
 		if (!(clip instanceof File) || clip.size === 0) {
-			return jsonResponse({ error: "Please attach a valid .acreplay (or .zip) clip." }, 400, origin, env);
+			return jsonResponse({ error: "Please attach a valid .acreplay clip." }, 400, origin, env);
 		}
 
 		const lowerName = clip.name.toLowerCase();
 		if (!ALLOWED_EXTS.some((ext) => lowerName.endsWith(ext))) {
 			return jsonResponse(
-				{ error: "Only .acreplay (or zipped .acreplay.zip) files are accepted." },
+				{ error: "Only .acreplay files are accepted." },
 				400,
+				origin,
+				env
+			);
+		}
+
+		const originalBytes = parseInt(rawSizeStr, 10);
+		if (!Number.isNaN(originalBytes) && originalBytes > MAX_ORIGINAL_BYTES) {
+			return jsonResponse(
+				{
+					error: `Replay is too large (${formatBytes(originalBytes)}). Maximum allowed is 75 MB — please trim the replay to under 1 minute.`,
+				},
+				413,
 				origin,
 				env
 			);
@@ -207,7 +220,6 @@ export default {
 			}
 		}
 
-		const originalBytes = parseInt(rawSizeStr, 10);
 		const sizeNote =
 			!Number.isNaN(originalBytes) && originalBytes > clip.size
 				? `${formatBytes(clip.size)} (zipped from ${formatBytes(originalBytes)})`
