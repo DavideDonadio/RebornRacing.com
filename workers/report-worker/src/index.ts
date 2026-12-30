@@ -46,10 +46,6 @@ function jsonResponse(
 	});
 }
 
-function sanitizeFilename(name: string): string {
-	return name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120) || "incident.acreplay.zip";
-}
-
 function formatBytes(bytes: number): string {
 	if (bytes < 1024) return `${bytes} B`;
 	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -57,17 +53,10 @@ function formatBytes(bytes: number): string {
 }
 
 function generateReportId(): string {
-	const now = new Date();
-	const y = now.getUTCFullYear();
-	const m = String(now.getUTCMonth() + 1).padStart(2, "0");
-	const d = String(now.getUTCDate()).padStart(2, "0");
-	const bytes = new Uint8Array(2);
-	crypto.getRandomValues(bytes);
-	const hex = Array.from(bytes)
-		.map((b) => b.toString(16).padStart(2, "0"))
-		.join("")
-		.toUpperCase();
-	return `RR-${y}${m}${d}-${hex}`;
+	const buf = new Uint32Array(1);
+	crypto.getRandomValues(buf);
+	const num = 1000 + (buf[0] % 9000);
+	return `RR-${num}`;
 }
 
 function formatRomeTime(date: Date): string {
@@ -195,7 +184,8 @@ export default {
 
 		const reportId = generateReportId();
 		const submittedAt = new Date();
-		const safeClipName = sanitizeFilename(`${reportId}_${clip.name}`);
+		const clipExt = lowerName.endsWith(".zip") ? ".zip" : ".acreplay";
+		const safeClipName = `${reportId}${clipExt}`;
 
 		// Evaluate 48h deadline status if ACSM deadline was passed
 		let deadlineField = "No active 48h window detected";
