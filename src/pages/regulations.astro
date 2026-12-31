@@ -2103,14 +2103,78 @@ const superLicencePoints = [
 
 	if (tocLinks.length > 0) {
 		let lastActive: HTMLAnchorElement | null = null;
+		let pinnedLink: HTMLAnchorElement | null = null;
+		let pinnedScrollY: number | null = null;
+		let pinSettleTimer: number | undefined;
+
+		const applyActiveToc = (active: HTMLAnchorElement | null, scrollSidebar = true) => {
+			lastActive = active;
+			const activeGroup = active?.closest(".toc-group") ?? null;
+			const activeSectionLink = activeGroup?.querySelector<HTMLAnchorElement>(".toc-section-link") ?? null;
+
+			tocLinks.forEach((l) => {
+				l.classList.toggle("is-active", l === active || l === activeSectionLink);
+			});
+
+			// Auto-scroll only the sidebar container so the active link stays visible
+			if (scrollSidebar && active && sidebar && sidebar.scrollHeight > sidebar.clientHeight) {
+				const sRect = sidebar.getBoundingClientRect();
+				const aRect = active.getBoundingClientRect();
+				const margin = 56;
+				if (aRect.top < sRect.top + margin) {
+					sidebar.scrollTop += aRect.top - sRect.top - margin;
+				} else if (aRect.bottom > sRect.bottom - margin) {
+					sidebar.scrollTop += aRect.bottom - sRect.bottom + margin;
+				}
+			}
+		};
+
+		const clearPin = () => {
+			pinnedLink = null;
+			pinnedScrollY = null;
+			if (pinSettleTimer) {
+				window.clearTimeout(pinSettleTimer);
+				pinSettleTimer = undefined;
+			}
+		};
+
+		const pinTarget = (key: string) => {
+			const match = tocLinks.find((l) => l.dataset.target === key) ?? null;
+			if (!match) return;
+			pinnedLink = match;
+			pinnedScrollY = null;
+			applyActiveToc(match, true);
+			if (pinSettleTimer) window.clearTimeout(pinSettleTimer);
+			pinSettleTimer = window.setTimeout(() => {
+				if (pinnedLink === match) pinnedScrollY = window.scrollY;
+			}, 200);
+		};
+
 		const updateSidebarHeight = () => {
 			if (!sidebar) return;
 			const top = Math.max(108, sidebar.getBoundingClientRect().top);
 			const available = Math.max(200, window.innerHeight - top - 24);
 			sidebar.style.maxHeight = `${available}px`;
 		};
+
 		const updateToc = (force = false) => {
 			updateSidebarHeight();
+			if (pinnedLink) {
+				if (pinnedScrollY === null) {
+					// Still settling from smooth anchor scroll
+					if (pinSettleTimer) window.clearTimeout(pinSettleTimer);
+					pinSettleTimer = window.setTimeout(() => {
+						if (pinnedLink) pinnedScrollY = window.scrollY;
+					}, 150);
+					return;
+				}
+				if (Math.abs(window.scrollY - pinnedScrollY) < 40) {
+					if (force) applyActiveToc(pinnedLink, false);
+					return;
+				}
+				clearPin();
+			}
+
 			const probe = Math.min(Math.max(window.innerHeight * 0.36, 220), 360);
 			let active: HTMLAnchorElement | null = null;
 			for (const link of tocLinks) {
@@ -2133,28 +2197,35 @@ const superLicencePoints = [
 				}
 			}
 			if (!force && active === lastActive) return;
-			lastActive = active;
-
-			const activeGroup = active?.closest(".toc-group") ?? null;
-			const activeSectionLink = activeGroup?.querySelector<HTMLAnchorElement>(".toc-section-link") ?? null;
-
-			tocLinks.forEach((l) => {
-				l.classList.toggle("is-active", l === active || l === activeSectionLink);
-			});
-
-			// Auto-scroll only the sidebar container so the active link stays visible
-			if (active && sidebar && sidebar.scrollHeight > sidebar.clientHeight) {
-				const sRect = sidebar.getBoundingClientRect();
-				const aRect = active.getBoundingClientRect();
-				const margin = 56;
-				if (aRect.top < sRect.top + margin) {
-					sidebar.scrollTop += aRect.top - sRect.top - margin;
-				} else if (aRect.bottom > sRect.bottom - margin) {
-					sidebar.scrollTop += aRect.bottom - sRect.bottom + margin;
-				}
-			}
+			applyActiveToc(active, true);
 		};
-		updateToc(true);
+
+		// Pin the clicked section/article so short articles (e.g. Art. 30) aren't overridden by the next article
+		document.querySelectorAll<HTMLAnchorElement>('a[href^="#art-"], a[href^="#section-"], a[href="#quick-word"]').forEach((a) => {
+			a.addEventListener("click", () => {
+				const href = a.getAttribute("href");
+				if (href) pinTarget(href.slice(1));
+			});
+		});
+
+		// Release pin immediately when the user starts scrolling the page manually
+		const onManualScroll = (e: Event) => {
+			if (sidebar?.contains(e.target as Node)) return;
+			clearPin();
+		};
+		window.addEventListener("wheel", onManualScroll, { passive: true });
+		window.addEventListener("touchmove", onManualScroll, { passive: true });
+		window.addEventListener("keydown", (e) => {
+			if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) {
+				clearPin();
+			}
+		});
+
+		if (window.location.hash && /^#(art-|section-|quick-word)/.test(window.location.hash)) {
+			pinTarget(window.location.hash.slice(1));
+		} else {
+			updateToc(true);
+		}
 		window.addEventListener("scroll", () => updateToc(false), { passive: true });
 		window.addEventListener("resize", updateSidebarHeight, { passive: true });
 		window.addEventListener("rr:langchange", () => {
